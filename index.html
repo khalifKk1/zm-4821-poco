@@ -3,28 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#f6f5f1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>ЗамерПро — Фото с размерами для Android</title>
+  <title>ЗамерПро — Фото с размерами</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --surface: #181c24;
-      --surface-2: #222834;
-      --border: #2d3545;
-      --text: #f3f6fb;
-      --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --accent-text: #111318;
-      --cyan: #38bdf8;
-      --danger: #ef4444;
-      --success: #22c55e;
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-2: #edece6;
+      --border: #dddad2;
+      --border-strong: #1e1e1c;
+      --text: #141413;
+      --muted: #76746e;
+      --accent: #e5481e;
+      --accent-hover: #cf3d16;
+      --accent-text: #ffffff;
+      --cyan: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
       --radius: 14px;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -41,7 +43,7 @@
       height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       overflow: hidden;
       overscroll-behavior: none;
     }
@@ -63,22 +65,26 @@
       overflow: hidden;
     }
 
-    /* POCO F6 (6.67", 1220x2712, 20:9) portrait preview frame on desktop */
+    /* POCO F6 (6.67", 1220x2712, 20:9) portrait preview frame on architectural grid paper */
     @media (min-width: 600px) {
       body {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: radial-gradient(circle at top, #1f2633 0%, #090b10 70%);
+        background-color: #f4f3ef;
+        background-image:
+          linear-gradient(to right, rgba(20, 20, 19, 0.055) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(20, 20, 19, 0.055) 1px, transparent 1px);
+        background-size: 38px 38px;
       }
       .app-shell {
         height: min(94vh, 880px);
         aspect-ratio: 9 / 20;
         width: auto;
         max-width: 96vw;
-        border-radius: 36px;
-        border: 7px solid #262c38;
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
+        border-radius: 38px;
+        border: 7px solid #1c1c1a;
+        box-shadow: 0 28px 70px rgba(20, 20, 19, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.65);
       }
     }
 
@@ -88,6 +94,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background: var(--bg);
     }
 
     .view.active {
@@ -99,54 +106,65 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: calc(12px + var(--safe-top)) 14px 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      padding: calc(14px + var(--safe-top)) 16px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid transparent;
       flex-shrink: 0;
+    }
+
+    .topbar.bordered {
+      border-bottom-color: var(--border);
+      background: var(--bg);
+      padding-top: calc(10px + var(--safe-top));
+      padding-bottom: 10px;
     }
 
     .topbar-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: -0.01em;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      color: var(--text);
     }
 
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111318;
-      display: flex;
+    .brand-icon {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+      color: var(--text);
+    }
+
+    .version-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
     }
 
     .topbar-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      letter-spacing: -0.01em;
     }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -154,22 +172,41 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 38px;
-      min-width: 38px;
-      padding: 0 10px;
+      gap: 5px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 9px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, transform 0.1s;
     }
 
+    .icon-btn.ghost {
+      border-color: transparent;
+      background: transparent;
+      padding: 0 4px;
+      min-width: 32px;
+    }
+
     .icon-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
+    }
+
+    .icon-btn.outline-dark {
+      background: transparent;
+      border: 1.3px solid var(--border-strong);
+      color: var(--text);
+      padding: 0 12px;
+    }
+
+    .icon-btn.outline-dark:active {
+      background: var(--text);
+      color: #fff;
     }
 
     .icon-btn.primary {
@@ -179,13 +216,13 @@
     }
 
     .icon-btn.danger {
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.28);
+      background: rgba(220, 38, 38, 0.07);
     }
 
     .icon-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.35;
       pointer-events: none;
     }
 
@@ -193,16 +230,16 @@
     .scroll-area {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 14px calc(24px + var(--safe-bottom));
+      padding: 10px 16px calc(24px + var(--safe-bottom));
       -webkit-overflow-scrolling: touch;
     }
 
-    /* Hero quick actions */
+    /* Hero quick actions — Swiss/Braun two-tile grid */
     .hero-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 11px;
+      margin-bottom: 12px;
     }
 
     .hero-btn {
@@ -210,143 +247,135 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
-      padding: 16px 14px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      gap: 18px;
+      padding: 15px 14px;
+      border-radius: 15px;
+      border: 1.3px solid var(--border-strong);
+      background: var(--bg);
       text-align: left;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, background 0.15s;
-      min-height: 112px;
+      transition: transform 0.12s, background 0.15s;
+      min-height: 124px;
     }
 
     .hero-btn:active {
-      transform: scale(0.98);
+      transform: scale(0.97);
     }
 
     .hero-btn.camera {
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.06));
-      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .hero-btn.project {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.05));
-      border-color: rgba(56, 189, 248, 0.45);
+      background: transparent;
+      border-color: #2b2a28;
+      color: var(--text);
     }
 
     .hero-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 28px;
+      height: 28px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .hero-btn.camera .hero-icon {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .hero-btn.project .hero-icon {
-      background: var(--cyan);
-      color: #0b1220;
-    }
-
     .hero-btn strong {
       display: block;
       font-size: 15px;
-      margin-bottom: 2px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
     }
 
-    .hero-btn span {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.3;
-    }
-
-    /* Quick secondary bar */
+    /* Full-width gallery strip */
     .quick-strip {
       display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+      margin-bottom: 22px;
     }
 
     .pill-btn {
+      width: 100%;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 13px;
-      border-radius: 999px;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
     }
 
     .pill-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
+      background: var(--surface-2);
     }
 
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 6px 0 12px;
+      margin: 4px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
 
     .section-head h2 {
       margin: 0;
-      font-size: 14px;
+      font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--muted);
     }
 
     .count-chip {
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
-      background: var(--surface-2);
-      padding: 3px 9px;
-      border-radius: 999px;
+      letter-spacing: 0.04em;
     }
 
-    /* Project cards */
+    /* Project list rows */
     .projects-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .project-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px;
+      background: transparent;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 4px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s;
+      transition: background 0.15s;
+    }
+
+    .project-card:last-child {
+      border-bottom: none;
     }
 
     .project-card:active {
-      transform: scale(0.99);
-    }
-
-    .project-card:hover {
-      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(20, 20, 19, 0.04);
+      border-radius: 10px;
     }
 
     .project-thumb {
-      width: 62px;
-      height: 62px;
-      border-radius: 10px;
+      width: 54px;
+      height: 54px;
+      border-radius: 11px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       overflow: hidden;
@@ -370,8 +399,10 @@
     }
 
     .project-meta h3 {
-      margin: 0 0 4px;
-      font-size: 15px;
+      margin: 0 0 3px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -386,14 +417,14 @@
     /* Photos grid inside project */
     .photos-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
     }
 
     .photo-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 13px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -403,7 +434,7 @@
 
     .photo-card-img {
       aspect-ratio: 4 / 3;
-      background: #0b0d11;
+      background: #e7e5df;
       position: relative;
       overflow: hidden;
     }
@@ -417,19 +448,19 @@
 
     .photo-badge {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(15, 17, 21, 0.85);
-      color: var(--accent);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      font-size: 11px;
+      top: 7px;
+      right: 7px;
+      background: rgba(20, 20, 19, 0.82);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 10px;
       font-weight: 700;
       padding: 3px 7px;
-      border-radius: 999px;
+      border-radius: 6px;
     }
 
     .photo-card-body {
-      padding: 10px;
+      padding: 9px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -437,8 +468,8 @@
     }
 
     .photo-card-title {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -451,10 +482,10 @@
     }
 
     .mini-del {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 8px;
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
       color: var(--muted);
       display: flex;
@@ -465,33 +496,33 @@
     }
 
     .mini-del:hover {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--danger);
     }
 
     /* Bottom action bar in Project view */
     .bottom-bar {
       display: flex;
       gap: 10px;
-      padding: 10px 14px calc(12px + var(--safe-bottom));
-      background: var(--surface);
+      padding: 10px 16px calc(12px + var(--safe-bottom));
+      background: var(--bg);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .big-btn {
       flex: 1;
-      height: 46px;
+      height: 44px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 1.2px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
     }
 
@@ -505,74 +536,78 @@
       transform: scale(0.98);
     }
 
-    /* Editor View */
-    .editor-subbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: #141820;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-
+    /* Editor Top Unit Switcher (in header like mockup) */
     .unit-group {
       display: inline-flex;
       background: var(--surface-2);
-      border-radius: 9px;
+      border-radius: 8px;
       padding: 2px;
-      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .unit-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 7px;
+      padding: 4px 8px;
+      border-radius: 6px;
       cursor: pointer;
+      text-transform: uppercase;
     }
 
     .unit-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    /* Subtle Editor Subbar for Colors & Calibration */
+    .editor-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .color-group {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
 
     .color-dot {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-radius: 999px;
-      border: 2px solid transparent;
+      border: 2px solid rgba(20, 20, 19, 0.16);
       cursor: pointer;
       padding: 0;
       transition: transform 0.12s;
     }
 
     .color-dot.active {
-      border-color: #ffffff;
-      transform: scale(1.14);
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+      border-color: var(--text);
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text);
     }
 
     .calib-pill {
       display: none;
       align-items: center;
       gap: 6px;
+      font-family: var(--mono);
       font-size: 11px;
       font-weight: 700;
-      color: #0b1220;
-      background: var(--cyan);
-      padding: 4px 9px;
+      color: var(--accent);
+      background: rgba(229, 72, 30, 0.1);
+      border: 1px solid rgba(229, 72, 30, 0.35);
+      padding: 3px 8px;
       border-radius: 999px;
     }
 
@@ -582,21 +617,23 @@
 
     .calib-pill button {
       border: none;
-      background: rgba(11, 18, 32, 0.18);
-      color: #0b1220;
-      border-radius: 999px;
-      width: 18px;
-      height: 18px;
-      font-size: 12px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
       line-height: 1;
       cursor: pointer;
-      padding: 0;
+      padding: 0 2px;
+      font-weight: 700;
     }
 
     .canvas-stage {
       flex: 1;
       position: relative;
-      background: #07090d;
+      background-color: #ebe9e2;
+      background-image:
+        linear-gradient(to right, rgba(20, 20, 19, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 20, 19, 0.045) 1px, transparent 1px);
+      background-size: 24px 24px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -615,22 +652,23 @@
 
     .zoom-reset-btn {
       position: absolute;
-      top: 12px;
-      right: 12px;
+      top: 10px;
+      right: 10px;
       display: none;
       align-items: center;
-      gap: 5px;
-      height: 34px;
-      padding: 0 11px;
+      gap: 4px;
+      height: 30px;
+      padding: 0 10px;
       border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.7);
-      background: rgba(15, 17, 21, 0.9);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 800;
+      border: 1.2px solid var(--border-strong);
+      background: rgba(246, 245, 241, 0.94);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
       z-index: 18;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 12px rgba(20, 20, 19, 0.14);
     }
 
     .zoom-reset-btn.show {
@@ -642,11 +680,11 @@
       bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 17, 21, 0.84);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 12px;
-      padding: 6px 12px;
+      background: rgba(20, 20, 19, 0.8);
+      color: #f6f5f1;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 12px;
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
@@ -655,7 +693,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Floating selection bar when an annotation is selected */
+    /* Floating selection bar */
     .selection-bar {
       position: absolute;
       top: 10px;
@@ -664,11 +702,11 @@
       display: none;
       align-items: center;
       gap: 6px;
-      background: rgba(24, 28, 36, 0.96);
-      border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 6px 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.2px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 5px 8px;
+      box-shadow: 0 8px 22px rgba(20, 20, 19, 0.16);
       z-index: 15;
     }
 
@@ -677,11 +715,12 @@
     }
 
     .selection-bar span {
-      font-size: 13px;
+      font-family: var(--mono);
+      font-size: 12px;
       font-weight: 700;
-      padding: 0 6px;
+      padding: 0 5px;
       color: var(--accent);
-      max-width: 140px;
+      max-width: 130px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -692,12 +731,12 @@
       position: absolute;
       top: 12px;
       left: 12px;
-      width: 118px;
-      height: 118px;
+      width: 114px;
+      height: 114px;
       border-radius: 50%;
-      border: 3px solid var(--accent);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
-      background: #000;
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 10px 26px rgba(20, 20, 19, 0.28);
+      background: #141413;
       pointer-events: none;
       display: none;
       z-index: 20;
@@ -708,13 +747,13 @@
       right: 12px;
     }
 
-    /* Editor Tool Dock */
+    /* Editor Tool Dock — minimalist light drafting bar */
     .tool-dock {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      padding: 8px 10px calc(10px + var(--safe-bottom));
-      background: var(--surface);
+      gap: 4px;
+      padding: 8px 8px calc(10px + var(--safe-bottom));
+      background: var(--bg);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -725,36 +764,35 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      padding: 8px 4px;
-      border-radius: 11px;
+      padding: 6px 2px;
+      border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: color 0.12s, background 0.12s;
     }
 
     .tool-btn.active {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.55);
       color: var(--accent);
+      background: rgba(229, 72, 30, 0.09);
     }
 
     .tool-btn.calib.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: var(--cyan);
+      color: var(--accent);
+      background: rgba(229, 72, 30, 0.09);
     }
 
-    /* Modals */
+    /* Modals — top-anchored above Android keyboard */
     .modal-backdrop {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(5, 7, 11, 0.74);
+      background: rgba(20, 20, 19, 0.48);
       display: none;
       align-items: flex-start;
       justify-content: center;
@@ -776,25 +814,63 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 396px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      max-width: 380px;
+      background: var(--bg);
+      border: 1.3px solid var(--border-strong);
       border-radius: 18px;
-      padding: 14px 15px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      padding: 15px 16px;
+      box-shadow: 0 20px 50px rgba(20, 20, 19, 0.25);
       max-height: 85dvh;
       overflow-y: auto;
     }
 
+    .modal-sheet h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-sub {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 11px;
+      border: 1.2px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(229, 72, 30, 0.14);
+    }
+
     .inline-ok-btn {
-      height: 46px;
+      height: 44px;
       padding: 0 16px;
       border-radius: 11px;
       border: none;
       background: var(--accent);
-      color: var(--accent-text);
-      font-size: 15px;
-      font-weight: 800;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
@@ -804,68 +880,34 @@
       transform: scale(0.96);
     }
 
-    .modal-sheet h3 {
-      margin: 0 0 6px;
-      font-size: 17px;
-    }
-
-    .modal-sub {
-      margin: 0 0 14px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .field-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .text-input {
-      width: 100%;
-      height: 46px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      padding: 0 14px;
-      font-size: 17px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .text-input:focus {
-      border-color: var(--accent);
-    }
-
     .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .chip {
-      padding: 6px 11px;
-      border-radius: 9px;
+      padding: 6px 10px;
+      border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
     }
 
     .chip:active {
-      background: var(--accent);
-      color: var(--accent-text);
+      background: var(--text);
+      color: #ffffff;
     }
 
     .modal-actions {
       display: flex;
-      gap: 10px;
-      margin-top: 8px;
+      gap: 8px;
+      margin-top: 6px;
     }
 
     /* Toast */
@@ -874,14 +916,13 @@
       top: calc(14px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 13px;
+      background: var(--text);
+      color: #f6f5f1;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
       font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 26px rgba(20, 20, 19, 0.25);
       z-index: 80;
       transition: transform 0.22s ease;
       pointer-events: none;
@@ -895,16 +936,16 @@
 
     .empty-state {
       text-align: center;
-      padding: 36px 16px;
+      padding: 34px 16px;
       color: var(--muted);
       border: 1px dashed var(--border);
       border-radius: var(--radius);
-      background: rgba(24, 28, 36, 0.5);
+      background: var(--surface);
     }
 
     .empty-state p {
-      margin: 8px 0 0;
-      font-size: 13px;
+      margin: 6px 0 0;
+      font-size: 12.5px;
     }
 
     .hidden-input {
@@ -923,46 +964,43 @@
       <header class="topbar">
         <div class="topbar-left">
           <div class="brand">
-            <div class="brand-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 6H3"/><path d="M21 18H3"/><path d="M6 6v12"/><path d="M18 6v12"/><path d="M10 10h4"/><path d="M10 14h4"/>
-              </svg>
-            </div>
             <span>ЗамерПро</span>
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+                <path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
+              </svg>
+            </span>
           </div>
         </div>
+        <span class="version-tag">v1.6</span>
       </header>
 
       <div class="scroll-area">
         <div class="hero-grid">
           <button id="quickCameraBtn" class="hero-btn camera" type="button">
             <div class="hero-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+                <path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
               </svg>
             </div>
-            <div>
-              <strong>Быстрая деталь</strong>
-              <span>Сфоткать и сразу нанести размеры</span>
-            </div>
+            <strong>Быстрая<br/>деталь</strong>
           </button>
 
           <button id="newProjectBtn" class="hero-btn project" type="button">
             <div class="hero-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
             </div>
-            <div>
-              <strong>Новый проект</strong>
-              <span>Папка для квартиры или комнаты</span>
-            </div>
+            <strong>Новый<br/>проект</strong>
           </button>
         </div>
 
         <div class="quick-strip">
           <button id="quickGalleryBtn" class="pill-btn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
             </svg>
             <span>Открыть фото из галереи</span>
@@ -970,8 +1008,8 @@
         </div>
 
         <div class="section-head">
-          <h2>Мои проекты и замеры</h2>
-          <span id="projectsCount" class="count-chip">0</span>
+          <h2>Мои проекты</h2>
+          <span id="projectsCount" class="count-chip">[ 00 ]</span>
         </div>
 
         <div id="projectsList" class="projects-list"></div>
@@ -980,23 +1018,23 @@
 
     <!-- ==================== VIEW 2: PROJECT FOLDER ==================== -->
     <section id="projectView" class="view">
-      <header class="topbar">
+      <header class="topbar bordered">
         <div class="topbar-left">
-          <button id="backHomeBtn" class="icon-btn" type="button" aria-label="Назад">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m15 18-6-6 6-6"/>
+          <button id="backHomeBtn" class="icon-btn ghost" type="button" aria-label="Назад">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
             </svg>
           </button>
           <div id="projectTitleHeader" class="topbar-title">Проект</div>
         </div>
         <div class="topbar-actions">
           <button id="renameProjectBtn" class="icon-btn" type="button" title="Переименовать">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
             </svg>
           </button>
           <button id="deleteProjectBtn" class="icon-btn danger" type="button" title="Удалить проект">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
             </svg>
           </button>
@@ -1006,20 +1044,20 @@
       <div class="scroll-area">
         <div class="section-head">
           <h2>Снимки объекта</h2>
-          <span id="photosCount" class="count-chip">0</span>
+          <span id="photosCount" class="count-chip">[ 00 ]</span>
         </div>
         <div id="photosGrid" class="photos-grid"></div>
       </div>
 
       <div class="bottom-bar">
         <button id="projectCameraBtn" class="big-btn primary" type="button">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
           </svg>
           <span>Сделать фото</span>
         </button>
         <button id="projectGalleryBtn" class="big-btn" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
           </svg>
           <span>Из галереи</span>
@@ -1029,48 +1067,46 @@
 
     <!-- ==================== VIEW 3: EDITOR ==================== -->
     <section id="editorView" class="view">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button id="backFromEditorBtn" class="icon-btn" type="button" aria-label="Назад">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m15 18-6-6 6-6"/>
+      <header class="topbar bordered">
+        <div class="topbar-left" style="flex:1;">
+          <button id="backFromEditorBtn" class="icon-btn ghost" type="button" aria-label="Назад">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
             </svg>
           </button>
-          <div id="editorTitle" class="topbar-title">Замер</div>
+          <div id="editorTitle" class="topbar-title">Пластина</div>
         </div>
-        <div class="topbar-actions">
-          <button id="undoBtn" class="icon-btn" type="button" title="Отменить">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-            </svg>
-          </button>
-          <button id="exportShareBtn" class="icon-btn primary" type="button">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>Сохранить</span>
-          </button>
-        </div>
-      </header>
 
-      <div class="editor-subbar">
         <div class="unit-group" role="group" aria-label="Единицы измерения">
           <button class="unit-btn active" data-unit="мм" type="button">мм</button>
           <button class="unit-btn" data-unit="см" type="button">см</button>
           <button class="unit-btn" data-unit="м" type="button">м</button>
         </div>
 
-        <div id="calibPill" class="calib-pill">
-          <span id="calibText">Эталон активен</span>
-          <button id="clearCalibBtn" type="button" title="Сбросить эталон">×</button>
+        <div class="topbar-actions">
+          <button id="exportShareBtn" class="icon-btn outline-dark" type="button">Сохранить</button>
+        </div>
+      </header>
+
+      <div class="editor-subbar">
+        <div class="color-group" role="group" aria-label="Цвет линий">
+          <button class="color-dot active" data-color="#e5481e" style="background:#e5481e" type="button" aria-label="Оранжево-красный"></button>
+          <button class="color-dot" data-color="#141413" style="background:#141413" type="button" aria-label="Чёрный"></button>
+          <button class="color-dot" data-color="#2563eb" style="background:#2563eb" type="button" aria-label="Синий"></button>
+          <button class="color-dot" data-color="#16a34a" style="background:#16a34a" type="button" aria-label="Зелёный"></button>
+          <button class="color-dot" data-color="#facc15" style="background:#facc15" type="button" aria-label="Жёлтый"></button>
         </div>
 
-        <div class="color-group" role="group" aria-label="Цвет линий">
-          <button class="color-dot active" data-color="#facc15" style="background:#facc15" type="button" aria-label="Жёлтый"></button>
-          <button class="color-dot" data-color="#ef4444" style="background:#ef4444" type="button" aria-label="Красный"></button>
-          <button class="color-dot" data-color="#ffffff" style="background:#ffffff" type="button" aria-label="Белый"></button>
-          <button class="color-dot" data-color="#38bdf8" style="background:#38bdf8" type="button" aria-label="Голубой"></button>
-          <button class="color-dot" data-color="#4ade80" style="background:#4ade80" type="button" aria-label="Зелёный"></button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="calibPill" class="calib-pill">
+            <span id="calibText">Эталон 100 мм</span>
+            <button id="clearCalibBtn" type="button" title="Сбросить эталон">×</button>
+          </div>
+          <button id="undoBtn" class="icon-btn" style="height:28px;min-width:28px;padding:0 7px;" type="button" title="Отменить">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -1080,46 +1116,47 @@
         <button id="zoomResetBtn" class="zoom-reset-btn" type="button" title="Сбросить масштаб">1.0× ↺</button>
 
         <div id="selectionBar" class="selection-bar">
-          <span id="selectedLabelPreview">1200 мм</span>
-          <button id="editSelectedBtn" class="icon-btn" type="button" style="height:30px;padding:0 9px;font-size:12px;">Изменить</button>
-          <button id="deleteSelectedBtn" class="icon-btn danger" type="button" style="height:30px;min-width:30px;padding:0 7px;" title="Удалить">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <span id="selectedLabelPreview">170 мм</span>
+          <button id="editSelectedBtn" class="icon-btn" type="button" style="height:28px;padding:0 9px;font-size:11.5px;">Изменить</button>
+          <button id="deleteSelectedBtn" class="icon-btn danger" type="button" style="height:28px;min-width:28px;padding:0 6px;" title="Удалить">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
             </svg>
           </button>
         </div>
 
-        <div id="stageHint" class="stage-hint">Проведите линию от края до края — в углу появится лупа</div>
+        <div id="stageHint" class="stage-hint">1 палец — размер • 2 пальца — зум и сдвиг</div>
       </div>
 
       <nav class="tool-dock" aria-label="Инструменты разметки">
         <button class="tool-btn active" data-tool="dimension" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 12h16"/><path d="m7 9-3 3 3 3"/><path d="m17 9 3 3-3 3"/><path d="M4 6v12"/><path d="M20 6v12"/>
           </svg>
           <span>Размер</span>
         </button>
         <button class="tool-btn" data-tool="callout" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="18" r="2.2"/><path d="M7.6 16.4 14 10h6"/>
           </svg>
           <span>Выноска</span>
         </button>
         <button class="tool-btn" data-tool="arrow" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/>
           </svg>
           <span>Стрелка</span>
         </button>
         <button class="tool-btn calib" data-tool="reference" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+            <path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
           </svg>
           <span>Эталон</span>
         </button>
         <button class="tool-btn" data-tool="select" type="button">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
           </svg>
           <span>Правка</span>
         </button>
@@ -1134,14 +1171,14 @@
       <p id="valueModalSub" class="modal-sub">Укажите значение с рулетки или выберите префикс.</p>
 
       <div class="field-row">
-        <input id="valueInput" class="text-input" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Например: 1250" autocomplete="off" />
+        <input id="valueInput" class="text-input" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Например: 170" autocomplete="off" />
         <button id="valueSaveBtn" class="inline-ok-btn" type="button">Готово</button>
       </div>
 
-      <div id="valuePresets" class="chip-row" style="margin-bottom:10px;"></div>
+      <div id="valuePresets" class="chip-row"></div>
 
-      <div class="modal-actions" style="margin-top:4px;">
-        <button id="valueCancelBtn" class="big-btn" style="height:40px;font-size:13px;" type="button">Отмена</button>
+      <div class="modal-actions">
+        <button id="valueCancelBtn" class="big-btn" style="height:38px;font-size:12.5px;" type="button">Отмена</button>
       </div>
     </div>
   </div>
@@ -1150,7 +1187,7 @@
   <div id="projectModal" class="modal-backdrop">
     <div class="modal-sheet">
       <h3 id="projectModalTitle">Новый проект</h3>
-      <p class="modal-sub">Удобно называть по комнате, объекту или узлу (например, «Кухня» или «Кронштейн»).</p>
+      <p class="modal-sub">Назовите папку по комнате, объекту или узлу.</p>
       <div class="field-row">
         <input id="projectNameInput" class="text-input" type="text" enterkeyhint="done" placeholder="Название папки" autocomplete="off" />
         <button id="projectInlineOkBtn" class="inline-ok-btn" type="button">ОК</button>
@@ -1163,8 +1200,8 @@
         <button class="chip proj-chip" data-name="Детали" type="button">Детали</button>
       </div>
       <div class="modal-actions">
-        <button id="projectCancelBtn" class="big-btn" type="button">Отмена</button>
-        <button id="projectSaveBtn" class="big-btn primary" type="button">Сохранить</button>
+        <button id="projectCancelBtn" class="big-btn" style="height:38px;font-size:12.5px;" type="button">Отмена</button>
+        <button id="projectSaveBtn" class="big-btn primary" style="height:38px;font-size:12.5px;" type="button">Сохранить</button>
       </div>
     </div>
   </div>
@@ -1194,7 +1231,7 @@
         activePhotoId: null,
         tool: 'dimension', // dimension | callout | arrow | reference | select
         unit: 'мм',        // мм | см | м
-        color: '#facc15',
+        color: '#e5481e',
         selectedId: null,
         undoStack: [],
         cameraTargetProjectId: null
@@ -1216,9 +1253,9 @@
       let viewTransform = { scale: 1, tx: 0, ty: 0 };
       const activePointers = new Map();
       let pinchState = null;
-      let dragState = null; // { mode: 'draw' | 'move-p1' | 'move-p2', start, current, itemId }
+      let dragState = null;
       let pendingModalCallback = null;
-      let projectModalMode = 'create'; // create | rename
+      let projectModalMode = 'create';
       let confirmAction = null;
 
       // ===================== TOAST =====================
@@ -1278,85 +1315,61 @@
       }
 
       // ===================== SAMPLE IMAGES GENERATOR =====================
-      // Generates two crisp realistic test photos procedurally so the app opens rich & testable
       function makeKitchenSampleDataUrl() {
         const c = document.createElement('canvas');
         c.width = 1200;
         c.height = 900;
         const g = c.getContext('2d');
 
-        // Wall background gradient
         const wallGrad = g.createLinearGradient(0, 0, 0, 900);
-        wallGrad.addColorStop(0, '#d8d5ce');
-        wallGrad.addColorStop(1, '#bcb7ad');
+        wallGrad.addColorStop(0, '#ebe8e0');
+        wallGrad.addColorStop(1, '#d8d3c8');
         g.fillStyle = wallGrad;
         g.fillRect(0, 0, 1200, 900);
 
-        // Ceiling strip
-        g.fillStyle = '#ecebe6';
+        g.fillStyle = '#f5f4ef';
         g.fillRect(0, 0, 1200, 76);
-        g.strokeStyle = '#9e998f';
+        g.strokeStyle = '#c0bbb0';
         g.lineWidth = 2;
         g.beginPath(); g.moveTo(0, 76); g.lineTo(1200, 76); g.stroke();
 
-        // Floor
-        g.fillStyle = '#7c6550';
+        g.fillStyle = '#b09a82';
         g.fillRect(0, 760, 1200, 140);
-        g.fillStyle = '#5c4a3a';
-        g.fillRect(0, 742, 1200, 18); // baseboard
+        g.fillStyle = '#8d7963';
+        g.fillRect(0, 742, 1200, 18);
 
-        // Window opening on left
-        g.fillStyle = '#eef2f6';
+        g.fillStyle = '#f8fafc';
         g.fillRect(140, 165, 420, 390);
-        g.fillStyle = '#93c5fd';
+        g.fillStyle = '#c7ddf2';
         g.fillRect(166, 190, 174, 340);
         g.fillRect(356, 190, 178, 340);
-        // Window reflection
-        g.fillStyle = 'rgba(255,255,255,0.28)';
-        g.beginPath();
-        g.moveTo(185, 190); g.lineTo(245, 190); g.lineTo(166, 390); g.lineTo(166, 310); g.closePath(); g.fill();
         g.strokeStyle = '#cbd5e1';
         g.lineWidth = 4;
         g.strokeRect(140, 165, 420, 390);
-        // Sill
-        g.fillStyle = '#f8fafc';
+        g.fillStyle = '#ffffff';
         g.fillRect(122, 552, 456, 22);
-        g.fillStyle = 'rgba(0,0,0,0.16)';
-        g.fillRect(122, 574, 456, 10);
 
-        // Radiator under window
-        g.fillStyle = '#e2e8f0';
+        g.fillStyle = '#e5e7eb';
         for (let i = 0; i < 8; i++) {
           g.fillRect(210 + i * 34, 608, 24, 118);
-          g.strokeStyle = '#94a3b8';
+          g.strokeStyle = '#9ca3af';
           g.lineWidth = 1.5;
           g.strokeRect(210 + i * 34, 608, 24, 118);
         }
 
-        // Niche / Wall protrusion on right
-        g.fillStyle = '#c9c4ba';
+        g.fillStyle = '#ded9ce';
         g.fillRect(790, 76, 310, 666);
-        g.strokeStyle = '#8b857a';
+        g.strokeStyle = '#a8a296';
         g.lineWidth = 3;
         g.strokeRect(790, 76, 310, 666);
 
-        // Outlet block
-        g.fillStyle = '#f8fafc';
+        g.fillStyle = '#ffffff';
         g.fillRect(650, 520, 72, 36);
         g.strokeStyle = '#94a3b8';
         g.lineWidth = 2;
         g.strokeRect(650, 520, 72, 36);
         g.fillStyle = '#475569';
         g.beginPath(); g.arc(668, 538, 6, 0, Math.PI * 2); g.arc(704, 538, 6, 0, Math.PI * 2); g.fill();
-
-        // Ventilation grille top right
-        g.fillStyle = '#f1f5f9';
-        g.fillRect(880, 145, 130, 88);
-        g.strokeStyle = '#94a3b8';
-        g.strokeRect(880, 145, 130, 88);
-        for (let y = 160; y <= 220; y += 12) {
-          g.beginPath(); g.moveTo(892, y); g.lineTo(998, y); g.stroke();
-        }
 
         return c.toDataURL('image/jpeg', 0.9);
       }
@@ -1367,75 +1380,73 @@
         c.height = 900;
         const g = c.getContext('2d');
 
-        // Workbench mat background
-        g.fillStyle = '#1e293b';
+        // Clean architectural graph paper background (matches mockup!)
+        g.fillStyle = '#ecebe5';
         g.fillRect(0, 0, 1200, 900);
-        // Subtle cutting mat grid
-        g.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        g.strokeStyle = 'rgba(20, 20, 19, 0.08)';
         g.lineWidth = 1;
-        for (let x = 0; x <= 1200; x += 50) {
+        for (let x = 0; x <= 1200; x += 40) {
           g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 900); g.stroke();
         }
-        for (let y = 0; y <= 900; y += 50) {
+        for (let y = 0; y <= 900; y += 40) {
           g.beginPath(); g.moveTo(0, y); g.lineTo(1200, y); g.stroke();
         }
 
-        // Steel bracket / plate
-        const plateGrad = g.createLinearGradient(250, 190, 950, 590);
-        plateGrad.addColorStop(0, '#cbd5e1');
-        plateGrad.addColorStop(0.5, '#94a3b8');
-        plateGrad.addColorStop(1, '#64748b');
+        // Brushed aluminum mounting plate
+        const plateGrad = g.createLinearGradient(260, 210, 940, 570);
+        plateGrad.addColorStop(0, '#d6d9de');
+        plateGrad.addColorStop(0.5, '#b6bcc4');
+        plateGrad.addColorStop(1, '#8c929c');
 
         g.save();
-        g.shadowColor = 'rgba(0,0,0,0.45)';
-        g.shadowBlur = 24;
-        g.shadowOffsetY = 12;
+        g.shadowColor = 'rgba(20, 20, 19, 0.25)';
+        g.shadowBlur = 28;
+        g.shadowOffsetY = 14;
         g.fillStyle = plateGrad;
         g.beginPath();
-        g.roundRect(260, 190, 680, 380, 28);
+        g.roundRect(260, 210, 680, 360, 26);
         g.fill();
         g.restore();
 
-        g.strokeStyle = '#e2e8f0';
-        g.lineWidth = 3;
+        g.strokeStyle = '#eceff3';
+        g.lineWidth = 2.5;
         g.beginPath();
-        g.roundRect(260, 190, 680, 380, 28);
+        g.roundRect(260, 210, 680, 360, 26);
         g.stroke();
 
-        // Center large bore hole
-        g.fillStyle = '#1e293b';
-        g.beginPath(); g.arc(600, 380, 76, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#475569'; g.lineWidth = 6; g.stroke();
+        // Center bore hole
+        g.fillStyle = '#ecebe5';
+        g.beginPath(); g.arc(600, 390, 74, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#6b7280'; g.lineWidth = 6; g.stroke();
 
         // 4 mounting holes
-        const holes = [[340, 270], [860, 270], [340, 490], [860, 490]];
+        const holes = [[338, 282], [862, 282], [338, 498], [862, 498]];
         holes.forEach(([hx, hy]) => {
-          g.fillStyle = '#1e293b';
-          g.beginPath(); g.arc(hx, hy, 24, 0, Math.PI * 2); g.fill();
-          g.strokeStyle = '#475569'; g.lineWidth = 4; g.stroke();
+          g.fillStyle = '#525864';
+          g.beginPath(); g.arc(hx, hy, 22, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = '#cbd5e1'; g.lineWidth = 3; g.stroke();
         });
 
-        // 100 mm Metal Ruler at the bottom (400px = 100mm -> 4px/mm)
-        g.fillStyle = '#e2e8f0';
-        g.fillRect(360, 685, 480, 82);
-        g.strokeStyle = '#475569';
+        // Steel 100 mm ruler below the plate
+        const rulerGrad = g.createLinearGradient(340, 660, 860, 730);
+        rulerGrad.addColorStop(0, '#c8ccd2');
+        rulerGrad.addColorStop(1, '#9ca2ac');
+        g.fillStyle = rulerGrad;
+        g.fillRect(340, 660, 520, 72);
+        g.strokeStyle = '#525864';
         g.lineWidth = 2;
-        g.strokeRect(360, 685, 480, 82);
-        g.fillStyle = '#0f172a';
-        g.font = 'bold 18px sans-serif';
+        g.strokeRect(340, 660, 520, 72);
+        g.fillStyle = '#141413';
+        g.font = 'bold 18px ui-monospace, monospace';
         g.textAlign = 'center';
         for (let mm = 0; mm <= 100; mm += 5) {
           const x = 400 + mm * 4;
-          const h = mm % 10 === 0 ? 28 : 16;
-          g.beginPath(); g.moveTo(x, 685); g.lineTo(x, 685 + h); g.stroke();
+          const h = mm % 10 === 0 ? 26 : 14;
+          g.beginPath(); g.moveTo(x, 660); g.lineTo(x, 660 + h); g.stroke();
           if (mm % 20 === 0) {
-            g.fillText(String(mm), x, 738);
+            g.fillText(String(mm), x, 712);
           }
         }
-        g.fillStyle = '#334155';
-        g.font = '600 14px sans-serif';
-        g.textAlign = 'right';
-        g.fillText('мм (эталон 100 мм)', 828, 756);
 
         return c.toDataURL('image/jpeg', 0.92);
       }
@@ -1450,30 +1461,31 @@
             photos: [
               {
                 id: 'photo_part_1',
-                name: 'Пластина с отверстиями (демо)',
+                name: 'Пластина',
                 createdAt: now - 1800000,
                 dataUrl: makePartSampleDataUrl(),
                 calibration: {
-                  p1: { x: 400 / 1200, y: 685 / 900 },
-                  p2: { x: 800 / 1200, y: 685 / 900 },
+                  p1: { x: 400 / 1200, y: 732 / 900 },
+                  p2: { x: 800 / 1200, y: 732 / 900 },
                   mmValue: 100
                 },
                 annotations: [
                   {
                     id: 'ann_p1',
                     type: 'dimension',
-                    p1: { x: 260 / 1200, y: 155 / 900 },
-                    p2: { x: 940 / 1200, y: 155 / 900 },
+                    p1: { x: 260 / 1200, y: 210 / 900 },
+                    p2: { x: 940 / 1200, y: 210 / 900 },
+                    offset: -0.055,
                     text: '170 мм',
-                    color: '#facc15'
+                    color: '#e5481e'
                   },
                   {
                     id: 'ann_p2',
                     type: 'callout',
-                    p1: { x: 600 / 1200, y: 380 / 900 },
-                    p2: { x: 755 / 1200, y: 340 / 900 },
+                    p1: { x: 646 / 1200, y: 342 / 900 },
+                    p2: { x: 765 / 1200, y: 300 / 900 },
                     text: 'Ø38 мм',
-                    color: '#38bdf8'
+                    color: '#e5481e'
                   }
                 ]
               }
@@ -1481,12 +1493,12 @@
           },
           {
             id: 'proj_kitchen',
-            name: 'Квартира — Кухня (демо)',
+            name: 'Квартира — Кухня',
             createdAt: now - 7200000,
             photos: [
               {
                 id: 'photo_room_1',
-                name: 'Стена с окном и нишей',
+                name: 'Стена с окном',
                 createdAt: now - 5400000,
                 dataUrl: makeKitchenSampleDataUrl(),
                 calibration: null,
@@ -1494,18 +1506,20 @@
                   {
                     id: 'ann_k1',
                     type: 'dimension',
-                    p1: { x: 140 / 1200, y: 135 / 900 },
-                    p2: { x: 560 / 1200, y: 135 / 900 },
+                    p1: { x: 140 / 1200, y: 165 / 900 },
+                    p2: { x: 560 / 1200, y: 165 / 900 },
+                    offset: -0.04,
                     text: '1420 мм',
-                    color: '#facc15'
+                    color: '#e5481e'
                   },
                   {
                     id: 'ann_k2',
                     type: 'dimension',
                     p1: { x: 790 / 1200, y: 710 / 900 },
                     p2: { x: 1100 / 1200, y: 710 / 900 },
+                    offset: 0,
                     text: '860 мм',
-                    color: '#4ade80'
+                    color: '#141413'
                   },
                   {
                     id: 'ann_k3',
@@ -1513,7 +1527,7 @@
                     p1: { x: 686 / 1200, y: 538 / 900 },
                     p2: { x: 650 / 1200, y: 440 / 900 },
                     text: 'Розетка 220В',
-                    color: '#ef4444'
+                    color: '#e5481e'
                   }
                 ]
               }
@@ -1529,8 +1543,19 @@
 
       function formatDate(ts) {
         const d = new Date(ts);
-        return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' +
-          d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }).replace(' г.', '');
+      }
+
+      function formatPadCount(n) {
+        return `[ ${String(n).padStart(2, '0')} ]`;
+      }
+
+      function pluralZamer(n) {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return `${n} замер`;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} замера`;
+        return `${n} замеров`;
       }
 
       function getActiveProject() {
@@ -1555,10 +1580,10 @@
       function renderHome() {
         const list = document.getElementById('projectsList');
         const count = document.getElementById('projectsCount');
-        count.textContent = String(state.projects.length);
+        count.textContent = formatPadCount(state.projects.length);
 
         if (state.projects.length === 0) {
-          list.innerHTML = `<div class="empty-state"><strong>Пока нет проектов</strong><p>Нажмите «Быстрая деталь» или создайте новый проект для квартиры.</p></div>`;
+          list.innerHTML = `<div class="empty-state"><strong>Пока нет проектов</strong><p>Нажмите «Быстрая деталь» или создайте новый проект.</p></div>`;
           return;
         }
 
@@ -1571,15 +1596,14 @@
 
           const thumbHtml = lastPhoto
             ? `<img src="${lastPhoto.dataUrl}" alt="" />`
-            : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`;
+            : `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`;
 
           card.innerHTML = `
             <div class="project-thumb">${thumbHtml}</div>
             <div class="project-meta">
               <h3></h3>
-              <p>Фото: ${proj.photos.length} • Размеров: ${totalDims}</p>
+              <p>${formatDate(proj.createdAt)} • ${pluralZamer(totalDims)}</p>
             </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
           `;
           card.querySelector('h3').textContent = proj.name;
           card.addEventListener('click', () => {
@@ -1598,11 +1622,11 @@
           return;
         }
         document.getElementById('projectTitleHeader').textContent = proj.name;
-        document.getElementById('photosCount').textContent = String(proj.photos.length);
+        document.getElementById('photosCount').textContent = formatPadCount(proj.photos.length);
         const grid = document.getElementById('photosGrid');
 
         if (proj.photos.length === 0) {
-          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><strong>В папке пока пусто</strong><p>Нажмите «Сделать фото» внизу, чтобы снять стену, проём или деталь.</p></div>`;
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><strong>В папке пока пусто</strong><p>Нажмите «Сделать фото» внизу, чтобы снять стену или деталь.</p></div>`;
           return;
         }
 
@@ -1614,7 +1638,7 @@
           card.innerHTML = `
             <div class="photo-card-img">
               <img src="${ph.dataUrl}" alt="" />
-              <span class="photo-badge">${count} ${count === 1 ? 'замер' : (count >= 2 && count <= 4 ? 'замера' : 'замеров')}</span>
+              <span class="photo-badge">${pluralZamer(count)}</span>
             </div>
             <div class="photo-card-body">
               <div style="min-width:0;flex:1;">
@@ -1622,7 +1646,7 @@
                 <div class="photo-card-sub">${formatDate(ph.createdAt)}</div>
               </div>
               <button class="mini-del" type="button" title="Удалить фото">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
               </button>
             </div>
           `;
@@ -1670,7 +1694,6 @@
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            // Downscale huge 12MP camera photos to max 1920px to keep IndexedDB fast & crisp
             const maxDim = 1920;
             let w = img.naturalWidth;
             let h = img.naturalHeight;
@@ -1860,7 +1883,7 @@
         return Math.round(mmVal) + ' мм';
       }
 
-      // Draw a single annotation onto any 2D context (both live preview & full-res export)
+      // Draw a single architectural CAD annotation onto any 2D context
       function drawAnnotation(targetCtx, item, w, h, scaleFactor, isSelected, mapper) {
         const mapFn = mapper || normToPx;
         const a = mapFn(item.p1, w, h);
@@ -1875,106 +1898,83 @@
         const nx = -uy;
         const ny = ux;
 
-        const lw = Math.max(2.2, 2.8 * scaleFactor);
-        const headLen = Math.max(11, 13 * scaleFactor);
-        const tickLen = Math.max(9, 11 * scaleFactor);
-        const color = item.color || '#facc15';
+        const lw = Math.max(1.7, 2.0 * scaleFactor);
+        const headLen = Math.max(9, 11 * scaleFactor);
+        const tickLen = Math.max(7, 9 * scaleFactor);
+        const color = item.color || '#e5481e';
 
         targetCtx.save();
         targetCtx.lineCap = 'round';
         targetCtx.lineJoin = 'round';
 
-        const drawStroke = (fn) => {
-          // Dark outline for contrast on any background
-          targetCtx.strokeStyle = 'rgba(0,0,0,0.82)';
-          targetCtx.lineWidth = lw + 3 * scaleFactor;
+        const drawStroke = (fn, strokeCol, customLw) => {
+          const useLw = customLw || lw;
+          const useCol = strokeCol || color;
+          // Crisp subtle halo so lines stay readable on both light paper and dark photos
+          targetCtx.strokeStyle = useCol === '#141413' ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.58)';
+          targetCtx.lineWidth = useLw + 2.2 * scaleFactor;
           fn();
-          targetCtx.strokeStyle = color;
-          targetCtx.lineWidth = lw;
+          targetCtx.strokeStyle = useCol;
+          targetCtx.lineWidth = useLw;
           fn();
         };
 
         if (item.type === 'dimension' || item.type === 'reference') {
-          const lineColor = item.type === 'reference' ? '#38bdf8' : color;
+          const lineColor = item.type === 'reference' ? '#e5481e' : color;
           const refSpan = (mapper ? w * viewTransform.scale : w);
-          const offPx = item.type === 'dimension' ? (item.offset || 0) * refSpan : 0;
+          const offPx = item.type === 'dimension'
+            ? (item.offset || 0) * refSpan
+            : (item.type === 'reference' ? 0.032 * refSpan : 0);
           const hasOffset = Math.abs(offPx) > 2;
           const da = { x: a.x + nx * offPx, y: a.y + ny * offPx };
           const db = { x: b.x + nx * offPx, y: b.y + ny * offPx };
           const sign = offPx >= 0 ? 1 : -1;
 
-          const strokeWithColor = (fn, customLw) => {
-            const useLw = customLw || lw;
-            targetCtx.strokeStyle = 'rgba(0,0,0,0.85)';
-            targetCtx.lineWidth = useLw + 2.6 * scaleFactor;
-            fn();
-            targetCtx.strokeStyle = lineColor;
-            targetCtx.lineWidth = useLw;
-            fn();
-          };
-
-          // CAD extension / witness lines from anchors a,b out to dimension line da,db
+          // CAD extension / witness lines
           if (hasOffset) {
             const extOver = tickLen * 0.7;
-            strokeWithColor(() => {
+            drawStroke(() => {
               targetCtx.beginPath();
               targetCtx.moveTo(a.x, a.y);
               targetCtx.lineTo(da.x + nx * sign * extOver, da.y + ny * sign * extOver);
               targetCtx.moveTo(b.x, b.y);
               targetCtx.lineTo(db.x + nx * sign * extOver, db.y + ny * sign * extOver);
               targetCtx.stroke();
-            }, Math.max(1.5, lw * 0.72));
-
-            // Small anchor dots at measured corners
-            [a, b].forEach((pt) => {
-              targetCtx.beginPath();
-              targetCtx.arc(pt.x, pt.y, 3.2 * scaleFactor, 0, Math.PI * 2);
-              targetCtx.fillStyle = lineColor;
-              targetCtx.fill();
-              targetCtx.lineWidth = 1.6 * scaleFactor;
-              targetCtx.strokeStyle = 'rgba(0,0,0,0.85)';
-              targetCtx.stroke();
-            });
+            }, lineColor, Math.max(1.2, lw * 0.72));
           } else {
-            // Extension ticks at both ends when flush with surface
-            strokeWithColor(() => {
+            drawStroke(() => {
               targetCtx.beginPath();
               targetCtx.moveTo(a.x - nx * tickLen, a.y - ny * tickLen);
               targetCtx.lineTo(a.x + nx * tickLen, a.y + ny * tickLen);
               targetCtx.moveTo(b.x - nx * tickLen, b.y - ny * tickLen);
               targetCtx.lineTo(b.x + nx * tickLen, b.y + ny * tickLen);
               targetCtx.stroke();
-            });
+            }, lineColor, Math.max(1.3, lw * 0.75));
           }
 
           // Main dimension line
-          strokeWithColor(() => {
+          drawStroke(() => {
             targetCtx.beginPath();
-            if (item.type === 'reference') targetCtx.setLineDash([8 * scaleFactor, 6 * scaleFactor]);
             targetCtx.moveTo(da.x, da.y);
             targetCtx.lineTo(db.x, db.y);
             targetCtx.stroke();
-            targetCtx.setLineDash([]);
-          });
+          }, lineColor, lw);
 
-          // Arrowheads
-          const drawArrowHead = (tip, dirX, dirY) => {
-            const wing = headLen * 0.45;
-            strokeWithColor(() => {
-              targetCtx.beginPath();
-              targetCtx.moveTo(tip.x - dirX * headLen + (-dirY) * wing, tip.y - dirY * headLen + dirX * wing);
-              targetCtx.lineTo(tip.x, tip.y);
-              targetCtx.lineTo(tip.x - dirX * headLen - (-dirY) * wing, tip.y - dirY * headLen - dirX * wing);
-              targetCtx.stroke();
-            });
-          };
-          if (len > headLen * 2.2) {
-            drawArrowHead(da, -ux, -uy);
-            drawArrowHead(db, ux, uy);
-          }
+          // Architectural 45° diagonal slash ticks at both ends (like mockup!)
+          const slash = tickLen * 0.72;
+          const sx = (ux - nx) * 0.7071 * slash;
+          const sy = (uy - ny) * 0.7071 * slash;
+          drawStroke(() => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(da.x - sx, da.y - sy);
+            targetCtx.lineTo(da.x + sx, da.y + sy);
+            targetCtx.moveTo(db.x - sx, db.y - sy);
+            targetCtx.lineTo(db.x + sx, db.y + sy);
+            targetCtx.stroke();
+          }, lineColor, lw * 1.1);
 
-          // Pill label in the middle of the dimension line
-          const label = item.type === 'reference' ? `Эталон: ${item.mmValue} мм` : (item.text || '');
+          // Clean technical pill label in the middle
+          const label = item.type === 'reference' ? `Эталон ${item.mmValue} мм` : (item.text || '');
           if (label) {
             const mx = (da.x + db.x) / 2;
             const my = (da.y + db.y) / 2;
@@ -1986,29 +1986,28 @@
             targetCtx.moveTo(a.x, a.y);
             targetCtx.lineTo(b.x, b.y);
             targetCtx.stroke();
-          });
-          const wing = headLen * 0.5;
+          }, color, lw);
+          const wing = headLen * 0.48;
           drawStroke(() => {
             targetCtx.beginPath();
             targetCtx.moveTo(b.x - ux * headLen + nx * wing, b.y - uy * headLen + ny * wing);
             targetCtx.lineTo(b.x, b.y);
             targetCtx.lineTo(b.x - ux * headLen - nx * wing, b.y - uy * headLen - ny * wing);
             targetCtx.stroke();
-          });
+          }, color, lw);
         } else if (item.type === 'callout') {
           drawStroke(() => {
             targetCtx.beginPath();
             targetCtx.moveTo(a.x, a.y);
             targetCtx.lineTo(b.x, b.y);
             targetCtx.stroke();
-          });
-          // Dot at target point a
+          }, color, lw);
           targetCtx.beginPath();
-          targetCtx.arc(a.x, a.y, 4.5 * scaleFactor, 0, Math.PI * 2);
+          targetCtx.arc(a.x, a.y, 4 * scaleFactor, 0, Math.PI * 2);
           targetCtx.fillStyle = color;
           targetCtx.fill();
-          targetCtx.lineWidth = 2 * scaleFactor;
-          targetCtx.strokeStyle = '#000';
+          targetCtx.lineWidth = 1.6 * scaleFactor;
+          targetCtx.strokeStyle = '#ffffff';
           targetCtx.stroke();
 
           if (item.text) {
@@ -2020,11 +2019,11 @@
         if (isSelected) {
           [a, b].forEach((pt) => {
             targetCtx.beginPath();
-            targetCtx.arc(pt.x, pt.y, 8 * scaleFactor, 0, Math.PI * 2);
+            targetCtx.arc(pt.x, pt.y, 7.5 * scaleFactor, 0, Math.PI * 2);
             targetCtx.fillStyle = '#ffffff';
             targetCtx.fill();
-            targetCtx.lineWidth = 3 * scaleFactor;
-            targetCtx.strokeStyle = '#f59e0b';
+            targetCtx.lineWidth = 2.6 * scaleFactor;
+            targetCtx.strokeStyle = '#e5481e';
             targetCtx.stroke();
           });
         }
@@ -2033,23 +2032,25 @@
       }
 
       function drawLabelPill(targetCtx, text, cx, cy, accentColor, scaleFactor, isSelected) {
-        const fontSize = Math.max(13, Math.round(15 * scaleFactor));
-        targetCtx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        const fontSize = Math.max(12, Math.round(13.5 * scaleFactor));
+        targetCtx.font = `700 ${fontSize}px ui-monospace, "SFMono-Regular", Menlo, Consolas, sans-serif`;
         const metrics = targetCtx.measureText(text);
-        const padX = 9 * scaleFactor;
-        const padY = 5 * scaleFactor;
+        const padX = 8 * scaleFactor;
+        const padY = 4 * scaleFactor;
         const boxW = metrics.width + padX * 2;
         const boxH = fontSize + padY * 2;
         const rx = cx - boxW / 2;
         const ry = cy - boxH / 2;
 
-        targetCtx.fillStyle = 'rgba(12, 15, 22, 0.88)';
+        // Clean drafting paper pill (or dark pill for yellow so contrast stays high!)
+        const isYellow = accentColor.toLowerCase() === '#facc15';
+        targetCtx.fillStyle = isYellow ? 'rgba(20, 20, 19, 0.88)' : 'rgba(246, 245, 241, 0.92)';
         targetCtx.beginPath();
-        targetCtx.roundRect(rx, ry, boxW, boxH, 7 * scaleFactor);
+        targetCtx.roundRect(rx, ry, boxW, boxH, 6 * scaleFactor);
         targetCtx.fill();
 
-        targetCtx.lineWidth = (isSelected ? 2.5 : 1.6) * scaleFactor;
-        targetCtx.strokeStyle = isSelected ? '#ffffff' : accentColor;
+        targetCtx.lineWidth = (isSelected ? 2.2 : 1.1) * scaleFactor;
+        targetCtx.strokeStyle = isSelected ? '#141413' : accentColor;
         targetCtx.stroke();
 
         targetCtx.fillStyle = accentColor;
@@ -2071,9 +2072,8 @@
         ctx.drawImage(currentImg, 0, 0, width, height);
         ctx.restore();
 
-        const scaleFactor = Math.max(0.85, Math.min(1.25, width / 420));
+        const scaleFactor = Math.max(0.85, Math.min(1.25, width / 400));
 
-        // Draw calibration line if exists
         if (photo.calibration) {
           drawAnnotation(
             ctx,
@@ -2086,12 +2086,10 @@
           );
         }
 
-        // Draw all annotations
         photo.annotations.forEach((ann) => {
           drawAnnotation(ctx, ann, width, height, scaleFactor, ann.id === state.selectedId, normToViewPx);
         });
 
-        // Draw active drag preview
         if (dragState && dragState.mode === 'draw') {
           let previewText = '';
           if (state.tool === 'dimension') {
@@ -2127,7 +2125,6 @@
       function showLoupe(normPt) {
         if (!currentImg) return;
         loupeCanvas.style.display = 'block';
-        // Move loupe to opposite side of finger so it never overlaps
         if (normPt.x < 0.45 && normPt.y < 0.45) {
           loupeCanvas.classList.add('right');
         } else {
@@ -2143,19 +2140,18 @@
         const sy = normPt.y * currentImg.naturalHeight - srcH / 2;
 
         loupeCtx.clearRect(0, 0, lw, lh);
-        loupeCtx.fillStyle = '#0b0d11';
+        loupeCtx.fillStyle = '#ecebe5';
         loupeCtx.fillRect(0, 0, lw, lh);
         loupeCtx.drawImage(currentImg, sx, sy, srcW, srcH, 0, 0, lw, lh);
 
-        // Precision crosshair
-        loupeCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+        loupeCtx.strokeStyle = 'rgba(255,255,255,0.85)';
         loupeCtx.lineWidth = 3;
         loupeCtx.beginPath();
         loupeCtx.moveTo(lw / 2 - 18, lh / 2); loupeCtx.lineTo(lw / 2 + 18, lh / 2);
         loupeCtx.moveTo(lw / 2, lh / 2 - 18); loupeCtx.lineTo(lw / 2, lh / 2 + 18);
         loupeCtx.stroke();
 
-        loupeCtx.strokeStyle = state.tool === 'reference' ? '#38bdf8' : '#facc15';
+        loupeCtx.strokeStyle = '#e5481e';
         loupeCtx.lineWidth = 1.6;
         loupeCtx.beginPath();
         loupeCtx.moveTo(lw / 2 - 18, lh / 2); loupeCtx.lineTo(lw / 2 + 18, lh / 2);
@@ -2167,7 +2163,7 @@
         loupeCanvas.style.display = 'none';
       }
 
-      // ===================== HIT TESTING FOR SELECT / MOVE =====================
+      // ===================== HIT TESTING =====================
       function pointToSegmentDist(px, py, x1, y1, x2, y2) {
         const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
         if (l2 === 0) return Math.hypot(px - x1, py - y1);
@@ -2197,7 +2193,6 @@
         const px = vp.x;
         const py = vp.y;
 
-        // First check endpoint handles of currently selected item
         if (state.selectedId) {
           const sel = photo.annotations.find((a) => a.id === state.selectedId);
           if (sel) {
@@ -2208,7 +2203,6 @@
           }
         }
 
-        // Check pill labels first (highest priority for instant editing or offset dragging)
         for (let i = photo.annotations.length - 1; i >= 0; i--) {
           const ann = photo.annotations[i];
           if (!ann.text) continue;
@@ -2228,7 +2222,6 @@
           }
         }
 
-        // Check offset dimension line body / annotation segment
         for (let i = photo.annotations.length - 1; i >= 0; i--) {
           const ann = photo.annotations[i];
           if (ann.type === 'dimension') {
@@ -2264,7 +2257,6 @@
         canvas.setPointerCapture(e.pointerId);
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-        // 2 fingers -> enter pinch-to-zoom / pan mode and cancel any in-progress stroke
         if (activePointers.size >= 2) {
           dragState = null;
           hideLoupe();
@@ -2288,7 +2280,6 @@
         const pt = pxToNorm(e.clientX, e.clientY);
         const hit = hitTestAnnotation(pt, photo);
 
-        // Always allow direct interaction with existing pill labels, endpoints of selected item, or line offsets
         if (state.tool === 'select' || (hit && (hit.part === 'pill' || hit.part === 'p1' || hit.part === 'p2' || (hit.item.id === state.selectedId && (hit.part === 'line' || hit.part === 'body'))))) {
           if (hit) {
             state.selectedId = hit.item.id;
@@ -2328,7 +2319,6 @@
           return;
         }
 
-        // Drawing mode
         state.selectedId = null;
         updateSelectionBar();
         dragState = { mode: 'draw', start: pt, current: pt };
@@ -2343,7 +2333,6 @@
           activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }
 
-        // Handle 2-finger pinch zoom & pan
         if (activePointers.size >= 2 && pinchState) {
           e.preventDefault();
           const pts = Array.from(activePointers.values());
@@ -2464,7 +2453,7 @@
         if (state.tool === 'reference') {
           openValueModal({
             title: 'Задайте длину эталона (в мм)',
-            sub: 'Укажите реальный размер предмета, который вы отметили линией (линейка, карта или монета).',
+            sub: 'Укажите реальный размер линейки, карты или монеты.',
             initial: '100',
             inputMode: 'decimal',
             presets: [
@@ -2485,7 +2474,7 @@
               updateCalibPill();
               setTool('dimension');
               redraw();
-              showToast(`Эталон ${num} мм задан — теперь размеры считаются сами`);
+              showToast(`Эталон ${num} мм задан`);
               return true;
             }
           });
@@ -2495,10 +2484,10 @@
         if (state.tool === 'dimension') {
           const estMm = calcCalibratedMm(finished.start, finished.current, photo);
           let prefill = '';
-          let subText = `Единицы по умолчанию: ${state.unit}. Можно ввести просто число.`;
+          let subText = `Единицы по умолчанию: ${state.unit}.`;
           if (estMm !== null) {
             prefill = formatMmForUnit(estMm, state.unit).replace(/\s*(мм|см|м)$/, '');
-            subText = `По эталону получилось ≈ ${formatMmForUnit(estMm, state.unit)}. Можно оставить или поправить по рулетке.`;
+            subText = `По эталону ≈ ${formatMmForUnit(estMm, state.unit)} (можно поправить по рулетке).`;
           }
           openValueModal({
             title: 'Размер по рулетке',
@@ -2506,10 +2495,10 @@
             initial: prefill,
             inputMode: 'decimal',
             presets: [
-              { label: 'Ø (диаметр)', val: 'Ø', prefix: true },
-              { label: 'R (радиус)', val: 'R', prefix: true },
-              { label: 'H= (высота)', val: 'H=', prefix: true },
-              { label: '≈ (примерно)', val: '≈', prefix: true }
+              { label: 'Ø', val: 'Ø', prefix: true },
+              { label: 'R', val: 'R', prefix: true },
+              { label: 'H=', val: 'H=', prefix: true },
+              { label: '≈', val: '≈', prefix: true }
             ],
             onSave: (val) => {
               const clean = val.trim();
@@ -2517,15 +2506,15 @@
               const hasUnit = /(мм|см|м|°)$/i.test(clean);
               const finalText = hasUnit ? clean : `${clean} ${state.unit}`;
               pushUndo(photo);
-              const ann = {
+              photo.annotations.push({
                 id: uid('ann'),
                 type: 'dimension',
                 p1: finished.start,
                 p2: finished.current,
+                offset: 0,
                 text: finalText,
                 color: state.color
-              };
-              photo.annotations.push(ann);
+              });
               saveState();
               redraw();
               return true;
@@ -2537,7 +2526,7 @@
         if (state.tool === 'callout') {
           openValueModal({
             title: 'Текстовая выноска',
-            sub: 'Подпишите узел, точку подключения или комментарий к детали.',
+            sub: 'Подпишите узел, отверстие или комментарий.',
             initial: '',
             inputMode: 'text',
             presets: [
@@ -2575,7 +2564,6 @@
         redraw();
       });
 
-      // Desktop mouse-wheel zoom helper
       canvas.addEventListener('wheel', (e) => {
         if (!currentImg) return;
         e.preventDefault();
@@ -2606,10 +2594,10 @@
         const hint = document.getElementById('stageHint');
         const hints = {
           dimension: '1 палец — размер • 2 пальца — зум и сдвиг',
-          callout: 'Тяните от нужной точки к месту подписи',
-          arrow: 'Проведите стрелку, чтобы указать на важный участок',
-          reference: 'Обведите линейку, карту или монету, чтобы задать масштаб',
-          select: 'Тяните за концы, за овал — правка цифры или вынос линии вбок'
+          callout: 'Тяните от точки на детали к месту подписи',
+          arrow: 'Проведите стрелку к нужному участку',
+          reference: 'Обведите линейку или карту для масштаба',
+          select: 'Тяните концы, тап по овалу — правка, сдвиг — вынос вбок'
         };
         hint.textContent = hints[state.tool] || '';
       }
@@ -2651,7 +2639,7 @@
           state.unit = btn.dataset.unit;
           document.querySelectorAll('.unit-btn').forEach((b) => b.classList.toggle('active', b === btn));
           saveState();
-          showToast(`Единицы по умолчанию: ${state.unit}`);
+          showToast(`Единицы: ${state.unit}`);
         });
       });
 
@@ -2659,7 +2647,6 @@
         dot.addEventListener('click', () => {
           state.color = dot.dataset.color;
           document.querySelectorAll('.color-dot').forEach((d) => d.classList.toggle('active', d === dot));
-          // Also recolor selected item if in select mode
           const photo = getActivePhoto();
           if (photo && state.selectedId) {
             const item = photo.annotations.find((a) => a.id === state.selectedId);
@@ -2750,7 +2737,7 @@
         showToast('Элемент удалён');
       });
 
-      // ===================== EXPORT & SHARE (FULL RES JPG) =====================
+      // ===================== EXPORT & SHARE =====================
       document.getElementById('exportShareBtn').addEventListener('click', async () => {
         const photo = getActivePhoto();
         if (!photo || !currentImg) return;
@@ -2761,7 +2748,7 @@
         const eCtx = expCanvas.getContext('2d');
         eCtx.drawImage(currentImg, 0, 0);
 
-        const scaleFactor = Math.max(1.2, expCanvas.width / 520);
+        const scaleFactor = Math.max(1.2, expCanvas.width / 500);
         photo.annotations.forEach((ann) => {
           drawAnnotation(eCtx, ann, expCanvas.width, expCanvas.height, scaleFactor, false);
         });
@@ -2770,15 +2757,10 @@
 
         expCanvas.toBlob(async (blob) => {
           if (!blob) return;
-          // Try native Android Share Sheet first
           try {
             const file = new File([blob], safeFileName, { type: 'image/jpeg' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                title: photo.name,
-                text: `Замер: ${photo.name}`
-              });
+              await navigator.share({ files: [file], title: photo.name, text: `Замер: ${photo.name}` });
               showToast('Готово!');
               return;
             }
@@ -2786,7 +2768,6 @@
             if (err && err.name === 'AbortError') return;
           }
 
-          // Fallback: direct download to Android Downloads / Gallery
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -2815,11 +2796,8 @@
           btn.className = 'chip';
           btn.textContent = p.label;
           btn.addEventListener('click', () => {
-            if (p.replace) {
-              input.value = p.val;
-            } else if (p.prefix) {
-              if (!input.value.startsWith(p.val)) input.value = p.val + input.value;
-            }
+            if (p.replace) input.value = p.val;
+            else if (p.prefix && !input.value.startsWith(p.val)) input.value = p.val + input.value;
             input.focus();
           });
           presetsWrap.appendChild(btn);
@@ -2852,7 +2830,6 @@
         }
       });
 
-      // Project Modal
       function openProjectModal(mode) {
         projectModalMode = mode;
         const input = document.getElementById('projectNameInput');
@@ -2906,6 +2883,10 @@
         document.getElementById('projectModal').classList.remove('open');
       });
 
+      document.getElementById('projectInlineOkBtn').addEventListener('click', () => {
+        document.getElementById('projectSaveBtn').click();
+      });
+
       document.getElementById('projectNameInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -2913,7 +2894,6 @@
         }
       });
 
-      // Confirm Modal
       function openConfirmModal(title, sub, onOk) {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmSub').textContent = sub;
@@ -2968,6 +2948,21 @@
         switchView('projectView');
       });
 
+      // Keep modals visible above Android keyboard
+      if (window.visualViewport) {
+        const syncViewportForModals = () => {
+          const vv = window.visualViewport;
+          document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+            if (!bd.classList.contains('open')) return;
+            bd.style.top = vv.offsetTop + 'px';
+            bd.style.height = vv.height + 'px';
+            bd.style.bottom = 'auto';
+          });
+        };
+        window.visualViewport.addEventListener('resize', syncViewportForModals);
+        window.visualViewport.addEventListener('scroll', syncViewportForModals);
+      }
+
       // ===================== INIT =====================
       async function init() {
         const saved = await loadState();
@@ -2985,25 +2980,6 @@
         }
         document.getElementById('undoBtn').disabled = true;
         renderHome();
-      }
-
-      document.getElementById('projectInlineOkBtn').addEventListener('click', () => {
-        document.getElementById('projectSaveBtn').click();
-      });
-
-      // Keep modals visible above Android on-screen keyboard (HyperOS / POCO F6)
-      if (window.visualViewport) {
-        const syncViewportForModals = () => {
-          const vv = window.visualViewport;
-          document.querySelectorAll('.modal-backdrop').forEach((bd) => {
-            if (!bd.classList.contains('open')) return;
-            bd.style.top = vv.offsetTop + 'px';
-            bd.style.height = vv.height + 'px';
-            bd.style.bottom = 'auto';
-          });
-        };
-        window.visualViewport.addEventListener('resize', syncViewportForModals);
-        window.visualViewport.addEventListener('scroll', syncViewportForModals);
       }
 
       init();
