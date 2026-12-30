@@ -973,7 +973,7 @@
             </span>
           </div>
         </div>
-        <span class="version-tag">v1.6</span>
+        <span class="version-tag">v1.8</span>
       </header>
 
       <div class="scroll-area">
@@ -1175,7 +1175,14 @@
         <button id="valueSaveBtn" class="inline-ok-btn" type="button">Готово</button>
       </div>
 
-      <div id="valuePresets" class="chip-row"></div>
+      <div id="valueToolsRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div id="valuePresets" class="chip-row" style="margin-bottom:0;"></div>
+        <div id="modalUnitGroup" class="unit-group" role="group" aria-label="Единицы измерения размера" style="display:none;">
+          <button class="unit-btn modal-unit-btn active" data-unit="мм" type="button">мм</button>
+          <button class="unit-btn modal-unit-btn" data-unit="см" type="button">см</button>
+          <button class="unit-btn modal-unit-btn" data-unit="м" type="button">м</button>
+        </div>
+      </div>
 
       <div class="modal-actions">
         <button id="valueCancelBtn" class="big-btn" style="height:38px;font-size:12.5px;" type="button">Отмена</button>
@@ -1255,6 +1262,45 @@
       let pinchState = null;
       let dragState = null;
       let pendingModalCallback = null;
+      let modalUnit = 'мм';
+
+      function parseValueAndUnit(text, fallbackUnit) {
+        const raw = (text || '').trim();
+        const m = raw.match(/^(.*?)\s*(мм|см|м)$/i);
+        if (m) {
+          return { val: m[1].trim(), unit: m[2].toLowerCase() };
+        }
+        return { val: raw, unit: fallbackUnit || state.unit };
+      }
+
+      function convertUnitValue(rawStr, fromUnit, toUnit) {
+        if (!rawStr || fromUnit === toUnit) return rawStr;
+        const m = rawStr.match(/^([^\d-]*)(-?\d+(?:[.,]\d+)?)(.*)$/);
+        if (!m) return rawStr;
+        const prefix = m[1];
+        const num = parseFloat(m[2].replace(',', '.'));
+        const suffix = m[3];
+        if (!isFinite(num)) return rawStr;
+        const toMm = { 'мм': 1, 'см': 10, 'м': 1000 };
+        const mm = num * (toMm[fromUnit] || 1);
+        const converted = mm / (toMm[toUnit] || 1);
+        let formatted;
+        if (toUnit === 'мм') {
+          formatted = (Math.round(converted * 10) / 10).toString();
+        } else if (toUnit === 'см') {
+          formatted = (Math.round(converted * 100) / 100).toString();
+        } else {
+          formatted = (Math.round(converted * 1000) / 1000).toString();
+        }
+        return prefix + formatted + suffix;
+      }
+
+      function setModalUnitUI(u) {
+        modalUnit = u;
+        document.querySelectorAll('.modal-unit-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.unit === u);
+        });
+      }
       let projectModalMode = 'create';
       let confirmAction = null;
 
@@ -2015,14 +2061,23 @@
           }
         }
 
-        // Selection handles
+        // Selection handles (on anchor corners + outer ticks for offset dimensions)
         if (isSelected) {
-          [a, b].forEach((pt) => {
+          const handlePts = [a, b];
+          if (item.type === 'dimension') {
+            const refSpan = (mapper ? w * viewTransform.scale : w);
+            const offPx = (item.offset || 0) * refSpan;
+            if (Math.abs(offPx) > 2) {
+              handlePts.push({ x: a.x + nx * offPx, y: a.y + ny * offPx });
+              handlePts.push({ x: b.x + nx * offPx, y: b.y + ny * offPx });
+            }
+          }
+          handlePts.forEach((pt, idx) => {
             targetCtx.beginPath();
-            targetCtx.arc(pt.x, pt.y, 7.5 * scaleFactor, 0, Math.PI * 2);
+            targetCtx.arc(pt.x, pt.y, (idx < 2 ? 7.5 : 5.5) * scaleFactor, 0, Math.PI * 2);
             targetCtx.fillStyle = '#ffffff';
             targetCtx.fill();
-            targetCtx.lineWidth = 2.6 * scaleFactor;
+            targetCtx.lineWidth = 2.5 * scaleFactor;
             targetCtx.strokeStyle = '#e5481e';
             targetCtx.stroke();
           });
@@ -2193,18 +2248,38 @@
         const px = vp.x;
         const py = vp.y;
 
+        // 1. Check endpoint handles (both anchor corners a/b AND offset slash-ticks da/db) on ANY annotation!
+        //    Selected annotation gets checked first for priority.
+        const ordered = [...photo.annotations].reverse();
         if (state.selectedId) {
-          const sel = photo.annotations.find((a) => a.id === state.selectedId);
-          if (sel) {
-            const p1 = normToViewPx(sel.p1, width, height);
-            const p2 = normToViewPx(sel.p2, width, height);
-            if (Math.hypot(px - p1.x, py - p1.y) < 28) return { item: sel, part: 'p1' };
-            if (Math.hypot(px - p2.x, py - p2.y) < 28) return { item: sel, part: 'p2' };
+          const si = ordered.findIndex((a) => a.id === state.selectedId);
+          if (si > 0) {
+            const [sel] = ordered.splice(si, 1);
+            ordered.unshift(sel);
           }
         }
 
-        for (let i = photo.annotations.length - 1; i >= 0; i--) {
-          const ann = photo.annotations[i];
+        for (const ann of ordered) {
+          if (ann.type === 'dimension') {
+            const g = getDimensionDisplayPoints(ann, width, height);
+            const dA = Math.hypot(px - g.a.x, py - g.a.y);
+            const dDA = Math.hypot(px - g.da.x, py - g.da.y);
+            const dB = Math.hypot(px - g.b.x, py - g.b.y);
+            const dDB = Math.hypot(px - g.db.x, py - g.db.y);
+            const wA = pointToSegmentDist(px, py, g.a.x, g.a.y, g.da.x, g.da.y);
+            const wB = pointToSegmentDist(px, py, g.b.x, g.b.y, g.db.x, g.db.y);
+            if (dA < 30 || dDA < 30 || wA < 20) return { item: ann, part: 'p1' };
+            if (dB < 30 || dDB < 30 || wB < 20) return { item: ann, part: 'p2' };
+          } else {
+            const p1 = normToViewPx(ann.p1, width, height);
+            const p2 = normToViewPx(ann.p2, width, height);
+            if (Math.hypot(px - p1.x, py - p1.y) < 30) return { item: ann, part: 'p1' };
+            if (Math.hypot(px - p2.x, py - p2.y) < 30) return { item: ann, part: 'p2' };
+          }
+        }
+
+        // 2. Check pill labels (tap to edit number/text or drag dimension out to the side)
+        for (const ann of ordered) {
           if (!ann.text) continue;
           let lx, ly;
           if (ann.type === 'dimension') {
@@ -2222,20 +2297,20 @@
           }
         }
 
-        for (let i = photo.annotations.length - 1; i >= 0; i--) {
-          const ann = photo.annotations[i];
+        // 3. Check dimension line body / annotation segment (for dragging offset)
+        for (const ann of ordered) {
           if (ann.type === 'dimension') {
             const g = getDimensionDisplayPoints(ann, width, height);
-            if (pointToSegmentDist(px, py, g.da.x, g.da.y, g.db.x, g.db.y) < 22) {
+            if (pointToSegmentDist(px, py, g.da.x, g.da.y, g.db.x, g.db.y) < 24) {
               return { item: ann, part: 'line' };
             }
-            if (pointToSegmentDist(px, py, g.a.x, g.a.y, g.b.x, g.b.y) < 18) {
+            if (pointToSegmentDist(px, py, g.a.x, g.a.y, g.b.x, g.b.y) < 20) {
               return { item: ann, part: 'body' };
             }
           } else {
             const p1 = normToViewPx(ann.p1, width, height);
             const p2 = normToViewPx(ann.p2, width, height);
-            if (pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y) < 22) {
+            if (pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y) < 24) {
               return { item: ann, part: 'body' };
             }
           }
@@ -2286,8 +2361,14 @@
             updateSelectionBar();
             if (hit.part === 'p1' || hit.part === 'p2') {
               pushUndo(photo);
-              dragState = { mode: hit.part === 'p1' ? 'move-p1' : 'move-p2', itemId: hit.item.id };
-              showLoupe(pt);
+              const origPt = hit.part === 'p1' ? { ...hit.item.p1 } : { ...hit.item.p2 };
+              dragState = {
+                mode: hit.part === 'p1' ? 'move-p1' : 'move-p2',
+                itemId: hit.item.id,
+                startNorm: pt,
+                origPt
+              };
+              showLoupe(origPt);
             } else if (hit.item.type === 'dimension' && (hit.part === 'pill' || hit.part === 'line' || hit.part === 'body')) {
               const g = getDimensionDisplayPoints(hit.item, renderMetrics.width, renderMetrics.height);
               dragState = {
@@ -2363,9 +2444,12 @@
         } else if (dragState.mode === 'move-p1' || dragState.mode === 'move-p2') {
           const item = photo.annotations.find((a) => a.id === dragState.itemId);
           if (item) {
-            if (dragState.mode === 'move-p1') item.p1 = pt;
-            else item.p2 = pt;
-            showLoupe(pt);
+            const nx = Math.max(0, Math.min(1, dragState.origPt.x + (pt.x - dragState.startNorm.x)));
+            const ny = Math.max(0, Math.min(1, dragState.origPt.y + (pt.y - dragState.startNorm.y)));
+            const nextPt = { x: nx, y: ny };
+            if (dragState.mode === 'move-p1') item.p1 = nextPt;
+            else item.p2 = nextPt;
+            showLoupe(nextPt);
           }
         } else if (dragState.mode === 'offset') {
           const dx = e.clientX - dragState.startClientX;
@@ -2494,17 +2578,19 @@
             sub: subText,
             initial: prefill,
             inputMode: 'decimal',
+            showUnits: true,
+            initialUnit: state.unit,
             presets: [
               { label: 'Ø', val: 'Ø', prefix: true },
               { label: 'R', val: 'R', prefix: true },
               { label: 'H=', val: 'H=', prefix: true },
               { label: '≈', val: '≈', prefix: true }
             ],
-            onSave: (val) => {
+            onSave: (val, chosenUnit) => {
               const clean = val.trim();
               if (!clean) return false;
               const hasUnit = /(мм|см|м|°)$/i.test(clean);
-              const finalText = hasUnit ? clean : `${clean} ${state.unit}`;
+              const finalText = hasUnit ? clean : `${clean} ${chosenUnit || state.unit}`;
               pushUndo(photo);
               photo.annotations.push({
                 id: uid('ann'),
@@ -2687,26 +2773,30 @@
 
       function openEditAnnotationModal(photo, item) {
         if (!photo || !item || item.type === 'arrow') return;
-        const estMm = item.type === 'dimension' ? calcCalibratedMm(item.p1, item.p2, photo) : null;
+        const isDim = item.type === 'dimension';
+        const parsed = isDim ? parseValueAndUnit(item.text, state.unit) : { val: item.text || '', unit: state.unit };
+        const estMm = isDim ? calcCalibratedMm(item.p1, item.p2, photo) : null;
         const subText = estMm !== null
-          ? `Введите новое значение (по эталону ≈ ${formatMmForUnit(estMm, state.unit)}).`
-          : 'Введите новое значение.';
+          ? `Введите новое значение (по эталону ≈ ${formatMmForUnit(estMm, parsed.unit)}).`
+          : 'Введите новое значение или переключите единицы.';
         openValueModal({
-          title: item.type === 'dimension' ? 'Изменить размер' : 'Изменить текст',
+          title: isDim ? 'Изменить размер' : 'Изменить текст',
           sub: subText,
-          initial: (item.text || '').replace(/\s*(мм|см|м)$/i, ''),
-          inputMode: item.type === 'dimension' ? 'decimal' : 'text',
-          presets: item.type === 'dimension' ? [
+          initial: parsed.val,
+          inputMode: isDim ? 'decimal' : 'text',
+          showUnits: isDim,
+          initialUnit: parsed.unit,
+          presets: isDim ? [
             { label: 'Ø', val: 'Ø', prefix: true },
             { label: 'R', val: 'R', prefix: true },
             { label: 'H=', val: 'H=', prefix: true },
             { label: '≈', val: '≈', prefix: true }
           ] : [],
-          onSave: (val) => {
+          onSave: (val, chosenUnit) => {
             const clean = val.trim();
             if (!clean) return false;
-            const finalText = (item.type === 'dimension' && !/(мм|см|м|°)$/i.test(clean))
-              ? `${clean} ${state.unit}`
+            const finalText = (isDim && !/(мм|см|м|°)$/i.test(clean))
+              ? `${clean} ${chosenUnit || parsed.unit}`
               : clean;
             pushUndo(photo);
             item.text = finalText;
@@ -2781,12 +2871,20 @@
       });
 
       // ===================== MODALS LOGIC =====================
-      function openValueModal({ title, sub, initial, inputMode, presets, onSave }) {
+      function openValueModal({ title, sub, initial, inputMode, presets, showUnits, initialUnit, onSave }) {
         document.getElementById('valueModalTitle').textContent = title;
         document.getElementById('valueModalSub').textContent = sub;
         const input = document.getElementById('valueInput');
         input.value = initial || '';
         input.setAttribute('inputmode', inputMode || 'text');
+
+        const unitWrap = document.getElementById('modalUnitGroup');
+        if (showUnits) {
+          unitWrap.style.display = 'inline-flex';
+          setModalUnitUI(initialUnit || state.unit);
+        } else {
+          unitWrap.style.display = 'none';
+        }
 
         const presetsWrap = document.getElementById('valuePresets');
         presetsWrap.innerHTML = '';
@@ -2818,9 +2916,21 @@
       }
 
       document.getElementById('valueCancelBtn').addEventListener('click', closeValueModal);
+      document.querySelectorAll('.modal-unit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextUnit = btn.dataset.unit;
+          const prevUnit = modalUnit;
+          if (nextUnit === prevUnit) return;
+          const input = document.getElementById('valueInput');
+          input.value = convertUnitValue(input.value, prevUnit, nextUnit);
+          setModalUnitUI(nextUnit);
+          input.focus();
+        });
+      });
+
       document.getElementById('valueSaveBtn').addEventListener('click', () => {
         if (!pendingModalCallback) return;
-        const ok = pendingModalCallback(document.getElementById('valueInput').value);
+        const ok = pendingModalCallback(document.getElementById('valueInput').value, modalUnit);
         if (ok !== false) closeValueModal();
       });
       document.getElementById('valueInput').addEventListener('keydown', (e) => {
