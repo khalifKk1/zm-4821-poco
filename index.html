@@ -644,8 +644,8 @@
 
     #editorCanvas {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
+      width: 100%;
+      height: 100%;
       touch-action: none;
       cursor: crosshair;
     }
@@ -973,7 +973,7 @@
             </span>
           </div>
         </div>
-        <span class="version-tag">v1.8</span>
+        <span class="version-tag">v1.9</span>
       </header>
 
       <div class="scroll-area">
@@ -1256,7 +1256,7 @@
       const stageEl = document.getElementById('canvasStage');
 
       let currentImg = null;
-      let renderMetrics = { width: 1, height: 1, dpr: 1 };
+      let renderMetrics = { width: 1, height: 1, baseW: 1, baseH: 1, baseX: 0, baseY: 0, dpr: 1 };
       let viewTransform = { scale: 1, tx: 0, ty: 0 };
       const activePointers = new Map();
       let pinchState = null;
@@ -1803,59 +1803,76 @@
         currentImg.src = photo.dataUrl;
       }
 
-      function resizeCanvas() {
+      function resizeCanvas(keepTransform = false) {
         if (!currentImg || !currentImg.naturalWidth) return;
         const rect = stageEl.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
 
+        const stageW = rect.width;
+        const stageH = rect.height;
+        const pad = 16;
+        const availW = Math.max(40, stageW - pad * 2);
+        const availH = Math.max(40, stageH - pad * 2);
         const imgAspect = currentImg.naturalWidth / currentImg.naturalHeight;
-        const stageAspect = rect.width / rect.height;
 
-        let drawW, drawH;
-        if (imgAspect > stageAspect) {
-          drawW = rect.width;
-          drawH = rect.width / imgAspect;
+        let baseW, baseH;
+        if (imgAspect > availW / availH) {
+          baseW = availW;
+          baseH = availW / imgAspect;
         } else {
-          drawH = rect.height;
-          drawW = rect.height * imgAspect;
+          baseH = availH;
+          baseW = availH * imgAspect;
         }
+        const baseX = (stageW - baseW) / 2;
+        const baseY = (stageH - baseH) / 2;
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.style.width = `${Math.floor(drawW)}px`;
-        canvas.style.height = `${Math.floor(drawH)}px`;
-        canvas.width = Math.floor(drawW * dpr);
-        canvas.height = Math.floor(drawH * dpr);
-        renderMetrics = { width: drawW, height: drawH, dpr };
+        canvas.style.width = `${Math.floor(stageW)}px`;
+        canvas.style.height = `${Math.floor(stageH)}px`;
+        canvas.width = Math.floor(stageW * dpr);
+        canvas.height = Math.floor(stageH * dpr);
+        renderMetrics = { width: stageW, height: stageH, baseW, baseH, baseX, baseY, dpr };
+
+        if (!keepTransform) {
+          viewTransform.scale = 1;
+          viewTransform.tx = baseX;
+          viewTransform.ty = baseY;
+        } else {
+          clampTransform();
+        }
+        updateZoomBadge();
       }
 
       window.addEventListener('resize', () => {
         if (document.getElementById('editorView').classList.contains('active')) {
-          resizeCanvas();
+          resizeCanvas(true);
           redraw();
         }
       });
 
       function clampTransform() {
-        const { width, height } = renderMetrics;
-        const s = Math.max(1, Math.min(8, viewTransform.scale));
+        const { width, height, baseW, baseH } = renderMetrics;
+        const s = Math.max(0.25, Math.min(10, viewTransform.scale));
         viewTransform.scale = s;
-        if (s <= 1.001) {
-          viewTransform.scale = 1;
-          viewTransform.tx = 0;
-          viewTransform.ty = 0;
-          return;
-        }
-        const minTx = width - width * s;
-        const minTy = height - height * s;
-        viewTransform.tx = Math.max(minTx, Math.min(0, viewTransform.tx));
-        viewTransform.ty = Math.max(minTy, Math.min(0, viewTransform.ty));
+        const dispW = baseW * s;
+        const dispH = baseH * s;
+        // PureRef-style free board: photo can be shrunk or panned anywhere, keeping at least 56px reachable
+        const keep = Math.min(56, dispW * 0.5, dispH * 0.5);
+        const minTx = keep - dispW;
+        const maxTx = width - keep;
+        const minTy = keep - dispH;
+        const maxTy = height - keep;
+        viewTransform.tx = Math.max(minTx, Math.min(maxTx, viewTransform.tx));
+        viewTransform.ty = Math.max(minTy, Math.min(maxTy, viewTransform.ty));
       }
 
       function updateZoomBadge() {
         const btn = document.getElementById('zoomResetBtn');
         if (!btn) return;
-        if (viewTransform.scale > 1.02) {
-          btn.textContent = `${viewTransform.scale.toFixed(1)}× ↺`;
+        const moved = Math.hypot(viewTransform.tx - renderMetrics.baseX, viewTransform.ty - renderMetrics.baseY) > 6;
+        const scaled = Math.abs(viewTransform.scale - 1) > 0.02;
+        if (scaled || moved) {
+          btn.textContent = scaled ? `${viewTransform.scale.toFixed(1)}× ↺` : 'Центр ↺';
           btn.classList.add('show');
         } else {
           btn.classList.remove('show');
@@ -1864,8 +1881,8 @@
 
       function resetZoom(doRedraw = true) {
         viewTransform.scale = 1;
-        viewTransform.tx = 0;
-        viewTransform.ty = 0;
+        viewTransform.tx = renderMetrics.baseX;
+        viewTransform.ty = renderMetrics.baseY;
         pinchState = null;
         updateZoomBadge();
         if (doRedraw) redraw();
@@ -1873,7 +1890,7 @@
 
       function zoomAt(factor, cx, cy) {
         const prevScale = viewTransform.scale;
-        const nextScale = Math.max(1, Math.min(8, prevScale * factor));
+        const nextScale = Math.max(0.25, Math.min(10, prevScale * factor));
         if (nextScale === prevScale) return;
         const imgX = (cx - viewTransform.tx) / prevScale;
         const imgY = (cy - viewTransform.ty) / prevScale;
@@ -1889,10 +1906,10 @@
         return { x: pt.x * w, y: pt.y * h };
       }
 
-      function normToViewPx(pt, w, h) {
+      function normToViewPx(pt) {
         return {
-          x: pt.x * w * viewTransform.scale + viewTransform.tx,
-          y: pt.y * h * viewTransform.scale + viewTransform.ty
+          x: viewTransform.tx + pt.x * renderMetrics.baseW * viewTransform.scale,
+          y: viewTransform.ty + pt.y * renderMetrics.baseH * viewTransform.scale
         };
       }
 
@@ -1900,11 +1917,13 @@
         const rect = canvas.getBoundingClientRect();
         const vx = clientX - rect.left;
         const vy = clientY - rect.top;
-        const ix = (vx - viewTransform.tx) / viewTransform.scale;
-        const iy = (vy - viewTransform.ty) / viewTransform.scale;
-        const x = Math.max(0, Math.min(1, ix / rect.width));
-        const y = Math.max(0, Math.min(1, iy / rect.height));
-        return { x, y };
+        const x = (vx - viewTransform.tx) / (renderMetrics.baseW * viewTransform.scale);
+        const y = (vy - viewTransform.ty) / (renderMetrics.baseH * viewTransform.scale);
+        // Allow gentle placement slightly outside the photo border onto the board
+        return {
+          x: Math.max(-0.35, Math.min(1.35, x)),
+          y: Math.max(-0.35, Math.min(1.35, y))
+        };
       }
 
       function distPx(p1, p2, w, h) {
@@ -1967,7 +1986,7 @@
 
         if (item.type === 'dimension' || item.type === 'reference') {
           const lineColor = item.type === 'reference' ? '#e5481e' : color;
-          const refSpan = (mapper ? w * viewTransform.scale : w);
+          const refSpan = (mapper ? renderMetrics.baseW * viewTransform.scale : w);
           const offPx = item.type === 'dimension'
             ? (item.offset || 0) * refSpan
             : (item.type === 'reference' ? 0.032 * refSpan : 0);
@@ -2065,7 +2084,7 @@
         if (isSelected) {
           const handlePts = [a, b];
           if (item.type === 'dimension') {
-            const refSpan = (mapper ? w * viewTransform.scale : w);
+            const refSpan = (mapper ? renderMetrics.baseW * viewTransform.scale : w);
             const offPx = (item.offset || 0) * refSpan;
             if (Math.abs(offPx) > 2) {
               handlePts.push({ x: a.x + nx * offPx, y: a.y + ny * offPx });
@@ -2124,10 +2143,17 @@
         ctx.save();
         ctx.translate(viewTransform.tx, viewTransform.ty);
         ctx.scale(viewTransform.scale, viewTransform.scale);
-        ctx.drawImage(currentImg, 0, 0, width, height);
+        ctx.shadowColor = 'rgba(20, 20, 19, 0.16)';
+        ctx.shadowBlur = 18 / viewTransform.scale;
+        ctx.shadowOffsetY = 6 / viewTransform.scale;
+        ctx.drawImage(currentImg, 0, 0, renderMetrics.baseW, renderMetrics.baseH);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(20, 20, 19, 0.18)';
+        ctx.lineWidth = 1 / viewTransform.scale;
+        ctx.strokeRect(0, 0, renderMetrics.baseW, renderMetrics.baseH);
         ctx.restore();
 
-        const scaleFactor = Math.max(0.85, Math.min(1.25, width / 400));
+        const scaleFactor = Math.max(0.85, Math.min(1.25, renderMetrics.baseW / 380));
 
         if (photo.calibration) {
           drawAnnotation(
@@ -2180,7 +2206,8 @@
       function showLoupe(normPt) {
         if (!currentImg) return;
         loupeCanvas.style.display = 'block';
-        if (normPt.x < 0.45 && normPt.y < 0.45) {
+        const vp = normToViewPx(normPt);
+        if (vp.x < renderMetrics.width * 0.45 && vp.y < renderMetrics.height * 0.45) {
           loupeCanvas.classList.add('right');
         } else {
           loupeCanvas.classList.remove('right');
@@ -2189,8 +2216,8 @@
         const lw = loupeCanvas.width;
         const lh = loupeCanvas.height;
         const zoom = 2.6 * viewTransform.scale;
-        const srcW = (lw / zoom) * (currentImg.naturalWidth / renderMetrics.width);
-        const srcH = (lh / zoom) * (currentImg.naturalHeight / renderMetrics.height);
+        const srcW = (lw / zoom) * (currentImg.naturalWidth / renderMetrics.baseW);
+        const srcH = (lh / zoom) * (currentImg.naturalHeight / renderMetrics.baseH);
         const sx = normPt.x * currentImg.naturalWidth - srcW / 2;
         const sy = normPt.y * currentImg.naturalHeight - srcH / 2;
 
@@ -2235,7 +2262,7 @@
         const len = Math.hypot(dx, dy) || 1;
         const nx = -dy / len;
         const ny = dx / len;
-        const offPx = ann.type === 'dimension' ? (ann.offset || 0) * (width * viewTransform.scale) : 0;
+        const offPx = ann.type === 'dimension' ? (ann.offset || 0) * (renderMetrics.baseW * viewTransform.scale) : 0;
         const da = { x: a.x + nx * offPx, y: a.y + ny * offPx };
         const db = { x: b.x + nx * offPx, y: b.y + ny * offPx };
         const mid = { x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 };
@@ -2352,6 +2379,18 @@
           return;
         }
 
+        // Right-click or middle-click drag on desktop pans the PureRef board freely
+        if (e.button === 1 || e.button === 2) {
+          dragState = {
+            mode: 'pan',
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            startTx: viewTransform.tx,
+            startTy: viewTransform.ty
+          };
+          return;
+        }
+
         const pt = pxToNorm(e.clientX, e.clientY);
         const hit = hitTestAnnotation(pt, photo);
 
@@ -2422,7 +2461,7 @@
           const my = (pts[0].y + pts[1].y) / 2 - rect.top;
           const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
           const ratio = dist / pinchState.startDist;
-          const nextScale = Math.max(1, Math.min(8, pinchState.startScale * ratio));
+          const nextScale = Math.max(0.25, Math.min(10, pinchState.startScale * ratio));
           const imgX = (pinchState.startMidX - pinchState.startTx) / pinchState.startScale;
           const imgY = (pinchState.startMidY - pinchState.startTy) / pinchState.startScale;
           viewTransform.scale = nextScale;
@@ -2438,6 +2477,14 @@
         e.preventDefault();
         const pt = pxToNorm(e.clientX, e.clientY);
 
+        if (dragState.mode === 'pan') {
+          viewTransform.tx = dragState.startTx + (e.clientX - dragState.startClientX);
+          viewTransform.ty = dragState.startTy + (e.clientY - dragState.startClientY);
+          clampTransform();
+          updateZoomBadge();
+          redraw();
+          return;
+        }
         if (dragState.mode === 'draw') {
           dragState.current = pt;
           showLoupe(pt);
@@ -2465,7 +2512,7 @@
                 dragState.undoPushed = true;
               }
               const projPx = dx * dragState.nx + dy * dragState.ny;
-              const refSpan = renderMetrics.width * viewTransform.scale;
+              const refSpan = renderMetrics.baseW * viewTransform.scale;
               item.offset = dragState.startOffset + projPx / refSpan;
             }
           }
@@ -2490,6 +2537,9 @@
         dragState = null;
         if (!photo) return;
 
+        if (finished.mode === 'pan') {
+          return;
+        }
         if (finished.mode === 'move-p1' || finished.mode === 'move-p2') {
           saveState();
           redraw();
@@ -2513,7 +2563,7 @@
           return;
         }
 
-        const lengthPx = distPx(finished.start, finished.current, renderMetrics.width, renderMetrics.height);
+        const lengthPx = distPx(finished.start, finished.current, renderMetrics.baseW * viewTransform.scale, renderMetrics.baseH * viewTransform.scale);
         if (lengthPx < 14) {
           redraw();
           return;
@@ -2660,6 +2710,7 @@
         zoomAt(factor, cx, cy);
       }, { passive: false });
 
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
       document.getElementById('zoomResetBtn').addEventListener('click', () => resetZoom(true));
 
       // ===================== EDITOR CONTROLS =====================
@@ -2679,7 +2730,7 @@
       function updateHintText() {
         const hint = document.getElementById('stageHint');
         const hints = {
-          dimension: '1 палец — размер • 2 пальца — зум и сдвиг',
+          dimension: '1 палец — размер • 2 пальца — масштаб и свободный сдвиг',
           callout: 'Тяните от точки на детали к месту подписи',
           arrow: 'Проведите стрелку к нужному участку',
           reference: 'Обведите линейку или карту для масштаба',
