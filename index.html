@@ -973,7 +973,7 @@
             </span>
           </div>
         </div>
-        <span class="version-tag">v1.9</span>
+        <span class="version-tag">v2.0</span>
       </header>
 
       <div class="scroll-area">
@@ -1084,7 +1084,18 @@
         </div>
 
         <div class="topbar-actions">
-          <button id="exportShareBtn" class="icon-btn outline-dark" type="button">Сохранить</button>
+          <button id="shareBtn" class="icon-btn" type="button" title="Поделиться">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+          <button id="saveGalleryBtn" class="icon-btn primary" type="button" title="Сохранить в телефон">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Сохранить</span>
+          </button>
         </div>
       </header>
 
@@ -1986,7 +1997,7 @@
 
         if (item.type === 'dimension' || item.type === 'reference') {
           const lineColor = item.type === 'reference' ? '#e5481e' : color;
-          const refSpan = (mapper ? renderMetrics.baseW * viewTransform.scale : w);
+          const refSpan = (mapper === normToViewPx ? renderMetrics.baseW * viewTransform.scale : w);
           const offPx = item.type === 'dimension'
             ? (item.offset || 0) * refSpan
             : (item.type === 'reference' ? 0.032 * refSpan : 0);
@@ -2084,7 +2095,7 @@
         if (isSelected) {
           const handlePts = [a, b];
           if (item.type === 'dimension') {
-            const refSpan = (mapper ? renderMetrics.baseW * viewTransform.scale : w);
+            const refSpan = (mapper === normToViewPx ? renderMetrics.baseW * viewTransform.scale : w);
             const offPx = (item.offset || 0) * refSpan;
             if (Math.abs(offPx) > 2) {
               handlePts.push({ x: a.x + nx * offPx, y: a.y + ny * offPx });
@@ -2878,47 +2889,110 @@
         showToast('Элемент удалён');
       });
 
-      // ===================== EXPORT & SHARE =====================
-      document.getElementById('exportShareBtn').addEventListener('click', async () => {
-        const photo = getActivePhoto();
+      // ===================== EXPORT & SHARE (WITH AUTO-MARGINS) =====================
+      function renderExportBlob(photo, cb) {
         if (!photo || !currentImg) return;
+        const imgW = currentImg.naturalWidth;
+        const imgH = currentImg.naturalHeight;
 
-        const expCanvas = document.createElement('canvas');
-        expCanvas.width = currentImg.naturalWidth;
-        expCanvas.height = currentImg.naturalHeight;
-        const eCtx = expCanvas.getContext('2d');
-        eCtx.drawImage(currentImg, 0, 0);
+        // Compute bounding box including any annotations/offsets pulled outside the photo
+        let minX = 0, minY = 0, maxX = imgW, maxY = imgH;
+        const pad = Math.round(Math.max(imgW, imgH) * 0.045);
 
-        const scaleFactor = Math.max(1.2, expCanvas.width / 500);
         photo.annotations.forEach((ann) => {
-          drawAnnotation(eCtx, ann, expCanvas.width, expCanvas.height, scaleFactor, false);
+          const ax = ann.p1.x * imgW, ay = ann.p1.y * imgH;
+          const bx = ann.p2.x * imgW, by = ann.p2.y * imgH;
+          minX = Math.min(minX, ax - pad, bx - pad);
+          minY = Math.min(minY, ay - pad, by - pad);
+          maxX = Math.max(maxX, ax + pad, bx + pad);
+          maxY = Math.max(maxY, ay + pad, by + pad);
+
+          if (ann.type === 'dimension' && ann.offset) {
+            const dx = bx - ax, dy = by - ay;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            const offPx = ann.offset * imgW;
+            minX = Math.min(minX, ax + nx * offPx - pad, bx + nx * offPx - pad);
+            minY = Math.min(minY, ay + ny * offPx - pad, by + ny * offPx - pad);
+            maxX = Math.max(maxX, ax + nx * offPx + pad, bx + nx * offPx + pad);
+            maxY = Math.max(maxY, ay + ny * offPx + pad, by + ny * offPx + pad);
+          }
         });
 
-        const safeFileName = (photo.name || 'zamer').replace(/[^\wа-яА-ЯёЁ-]+/g, '_') + '.jpg';
+        const ox = Math.floor(-minX);
+        const oy = Math.floor(-minY);
+        const expW = Math.ceil(maxX - minX);
+        const expH = Math.ceil(maxY - minY);
 
-        expCanvas.toBlob(async (blob) => {
-          if (!blob) return;
+        const expCanvas = document.createElement('canvas');
+        expCanvas.width = expW;
+        expCanvas.height = expH;
+        const eCtx = expCanvas.getContext('2d');
+
+        // Clean drafting paper background if expanded beyond photo edge
+        eCtx.fillStyle = '#f6f5f1';
+        eCtx.fillRect(0, 0, expW, expH);
+        eCtx.drawImage(currentImg, ox, oy, imgW, imgH);
+
+        const scaleFactor = Math.max(1.2, imgW / 500);
+        const expMapper = (pt) => ({ x: ox + pt.x * imgW, y: oy + pt.y * imgH });
+        photo.annotations.forEach((ann) => {
+          drawAnnotation(eCtx, ann, imgW, imgH, scaleFactor, false, expMapper);
+        });
+
+        // Clean ASCII timestamp filename so Android Chrome always downloads cleanly to Downloads/Gallery
+        const d = new Date();
+        const stamp = d.getFullYear() + '-' +
+          String(d.getMonth() + 1).padStart(2, '0') + '-' +
+          String(d.getDate()).padStart(2, '0') + '_' +
+          String(d.getHours()).padStart(2, '0') +
+          String(d.getMinutes()).padStart(2, '0') +
+          String(d.getSeconds()).padStart(2, '0');
+        const safeFileName = `ZamerPro_${stamp}.jpg`;
+
+        expCanvas.toBlob((blob) => {
+          if (blob) cb(blob, safeFileName);
+        }, 'image/jpeg', 0.93);
+      }
+
+      function triggerDirectDownload(blob, safeFileName) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = safeFileName;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('Сохранено в «Загрузки» (Галерея → Альбомы → Загрузки)');
+      }
+
+      // Direct save button: always downloads JPG straight to phone storage
+      document.getElementById('saveGalleryBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || !currentImg) return;
+        renderExportBlob(photo, (blob, safeFileName) => {
+          triggerDirectDownload(blob, safeFileName);
+        });
+      });
+
+      // Share button: opens Android Share sheet (Telegram / WhatsApp / Google Photos / etc.)
+      document.getElementById('shareBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || !currentImg) return;
+        renderExportBlob(photo, async (blob, safeFileName) => {
           try {
             const file = new File([blob], safeFileName, { type: 'image/jpeg' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: photo.name, text: `Замер: ${photo.name}` });
-              showToast('Готово!');
+              await navigator.share({ files: [file], title: photo.name });
               return;
             }
           } catch (err) {
             if (err && err.name === 'AbortError') return;
           }
-
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = safeFileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          showToast(`Сохранено: ${safeFileName}`);
-        }, 'image/jpeg', 0.93);
+          triggerDirectDownload(blob, safeFileName);
+        });
       });
 
       // ===================== MODALS LOGIC =====================
