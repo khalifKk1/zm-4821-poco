@@ -1896,32 +1896,65 @@
 
         if (item.type === 'dimension' || item.type === 'reference') {
           const lineColor = item.type === 'reference' ? '#38bdf8' : color;
-          const strokeWithColor = (fn) => {
+          const refSpan = (mapper ? w * viewTransform.scale : w);
+          const offPx = item.type === 'dimension' ? (item.offset || 0) * refSpan : 0;
+          const hasOffset = Math.abs(offPx) > 2;
+          const da = { x: a.x + nx * offPx, y: a.y + ny * offPx };
+          const db = { x: b.x + nx * offPx, y: b.y + ny * offPx };
+          const sign = offPx >= 0 ? 1 : -1;
+
+          const strokeWithColor = (fn, customLw) => {
+            const useLw = customLw || lw;
             targetCtx.strokeStyle = 'rgba(0,0,0,0.85)';
-            targetCtx.lineWidth = lw + 3 * scaleFactor;
+            targetCtx.lineWidth = useLw + 2.6 * scaleFactor;
             fn();
             targetCtx.strokeStyle = lineColor;
-            targetCtx.lineWidth = lw;
+            targetCtx.lineWidth = useLw;
             fn();
           };
 
+          // CAD extension / witness lines from anchors a,b out to dimension line da,db
+          if (hasOffset) {
+            const extOver = tickLen * 0.7;
+            strokeWithColor(() => {
+              targetCtx.beginPath();
+              targetCtx.moveTo(a.x, a.y);
+              targetCtx.lineTo(da.x + nx * sign * extOver, da.y + ny * sign * extOver);
+              targetCtx.moveTo(b.x, b.y);
+              targetCtx.lineTo(db.x + nx * sign * extOver, db.y + ny * sign * extOver);
+              targetCtx.stroke();
+            }, Math.max(1.5, lw * 0.72));
+
+            // Small anchor dots at measured corners
+            [a, b].forEach((pt) => {
+              targetCtx.beginPath();
+              targetCtx.arc(pt.x, pt.y, 3.2 * scaleFactor, 0, Math.PI * 2);
+              targetCtx.fillStyle = lineColor;
+              targetCtx.fill();
+              targetCtx.lineWidth = 1.6 * scaleFactor;
+              targetCtx.strokeStyle = 'rgba(0,0,0,0.85)';
+              targetCtx.stroke();
+            });
+          } else {
+            // Extension ticks at both ends when flush with surface
+            strokeWithColor(() => {
+              targetCtx.beginPath();
+              targetCtx.moveTo(a.x - nx * tickLen, a.y - ny * tickLen);
+              targetCtx.lineTo(a.x + nx * tickLen, a.y + ny * tickLen);
+              targetCtx.moveTo(b.x - nx * tickLen, b.y - ny * tickLen);
+              targetCtx.lineTo(b.x + nx * tickLen, b.y + ny * tickLen);
+              targetCtx.stroke();
+            });
+          }
+
+          // Main dimension line
           strokeWithColor(() => {
             targetCtx.beginPath();
             if (item.type === 'reference') targetCtx.setLineDash([8 * scaleFactor, 6 * scaleFactor]);
-            targetCtx.moveTo(a.x, a.y);
-            targetCtx.lineTo(b.x, b.y);
+            targetCtx.moveTo(da.x, da.y);
+            targetCtx.lineTo(db.x, db.y);
             targetCtx.stroke();
             targetCtx.setLineDash([]);
-          });
-
-          // Extension ticks at both ends
-          strokeWithColor(() => {
-            targetCtx.beginPath();
-            targetCtx.moveTo(a.x - nx * tickLen, a.y - ny * tickLen);
-            targetCtx.lineTo(a.x + nx * tickLen, a.y + ny * tickLen);
-            targetCtx.moveTo(b.x - nx * tickLen, b.y - ny * tickLen);
-            targetCtx.lineTo(b.x + nx * tickLen, b.y + ny * tickLen);
-            targetCtx.stroke();
           });
 
           // Arrowheads
@@ -1936,15 +1969,15 @@
             });
           };
           if (len > headLen * 2.2) {
-            drawArrowHead(a, -ux, -uy);
-            drawArrowHead(b, ux, uy);
+            drawArrowHead(da, -ux, -uy);
+            drawArrowHead(db, ux, uy);
           }
 
-          // Pill label in the middle
+          // Pill label in the middle of the dimension line
           const label = item.type === 'reference' ? `Эталон: ${item.mmValue} мм` : (item.text || '');
           if (label) {
-            const mx = (a.x + b.x) / 2;
-            const my = (a.y + b.y) / 2;
+            const mx = (da.x + db.x) / 2;
+            const my = (da.y + db.y) / 2;
             drawLabelPill(targetCtx, label, mx, my, lineColor, scaleFactor, isSelected);
           }
         } else if (item.type === 'arrow') {
@@ -2143,30 +2176,76 @@
         return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
       }
 
+      function getDimensionDisplayPoints(ann, width, height) {
+        const a = normToViewPx(ann.p1, width, height);
+        const b = normToViewPx(ann.p2, width, height);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const offPx = ann.type === 'dimension' ? (ann.offset || 0) * (width * viewTransform.scale) : 0;
+        const da = { x: a.x + nx * offPx, y: a.y + ny * offPx };
+        const db = { x: b.x + nx * offPx, y: b.y + ny * offPx };
+        const mid = { x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 };
+        return { a, b, da, db, mid, nx, ny };
+      }
+
       function hitTestAnnotation(normPt, photo) {
         const { width, height } = renderMetrics;
         const vp = normToViewPx(normPt, width, height);
         const px = vp.x;
         const py = vp.y;
 
-        // First check handles of currently selected item
+        // First check endpoint handles of currently selected item
         if (state.selectedId) {
           const sel = photo.annotations.find((a) => a.id === state.selectedId);
           if (sel) {
             const p1 = normToViewPx(sel.p1, width, height);
             const p2 = normToViewPx(sel.p2, width, height);
-            if (Math.hypot(px - p1.x, py - p1.y) < 26) return { item: sel, part: 'p1' };
-            if (Math.hypot(px - p2.x, py - p2.y) < 26) return { item: sel, part: 'p2' };
+            if (Math.hypot(px - p1.x, py - p1.y) < 28) return { item: sel, part: 'p1' };
+            if (Math.hypot(px - p2.x, py - p2.y) < 28) return { item: sel, part: 'p2' };
           }
         }
 
-        // Check any annotation segment
+        // Check pill labels first (highest priority for instant editing or offset dragging)
         for (let i = photo.annotations.length - 1; i >= 0; i--) {
           const ann = photo.annotations[i];
-          const p1 = normToViewPx(ann.p1, width, height);
-          const p2 = normToViewPx(ann.p2, width, height);
-          const d = pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y);
-          if (d < 22) return { item: ann, part: 'body' };
+          if (!ann.text) continue;
+          let lx, ly;
+          if (ann.type === 'dimension') {
+            const g = getDimensionDisplayPoints(ann, width, height);
+            lx = g.mid.x; ly = g.mid.y;
+          } else if (ann.type === 'callout') {
+            const p2 = normToViewPx(ann.p2, width, height);
+            lx = p2.x; ly = p2.y;
+          } else {
+            continue;
+          }
+          const hitW = Math.max(46, ann.text.length * 6.5 + 16);
+          if (Math.abs(px - lx) <= hitW && Math.abs(py - ly) <= 24) {
+            return { item: ann, part: 'pill' };
+          }
+        }
+
+        // Check offset dimension line body / annotation segment
+        for (let i = photo.annotations.length - 1; i >= 0; i--) {
+          const ann = photo.annotations[i];
+          if (ann.type === 'dimension') {
+            const g = getDimensionDisplayPoints(ann, width, height);
+            if (pointToSegmentDist(px, py, g.da.x, g.da.y, g.db.x, g.db.y) < 22) {
+              return { item: ann, part: 'line' };
+            }
+            if (pointToSegmentDist(px, py, g.a.x, g.a.y, g.b.x, g.b.y) < 18) {
+              return { item: ann, part: 'body' };
+            }
+          } else {
+            const p1 = normToViewPx(ann.p1, width, height);
+            const p2 = normToViewPx(ann.p2, width, height);
+            if (pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y) < 22) {
+              return { item: ann, part: 'body' };
+            }
+          }
         }
         return null;
       }
@@ -2207,9 +2286,10 @@
         }
 
         const pt = pxToNorm(e.clientX, e.clientY);
+        const hit = hitTestAnnotation(pt, photo);
 
-        if (state.tool === 'select') {
-          const hit = hitTestAnnotation(pt, photo);
+        // Always allow direct interaction with existing pill labels, endpoints of selected item, or line offsets
+        if (state.tool === 'select' || (hit && (hit.part === 'pill' || hit.part === 'p1' || hit.part === 'p2' || (hit.item.id === state.selectedId && (hit.part === 'line' || hit.part === 'body'))))) {
           if (hit) {
             state.selectedId = hit.item.id;
             updateSelectionBar();
@@ -2217,6 +2297,28 @@
               pushUndo(photo);
               dragState = { mode: hit.part === 'p1' ? 'move-p1' : 'move-p2', itemId: hit.item.id };
               showLoupe(pt);
+            } else if (hit.item.type === 'dimension' && (hit.part === 'pill' || hit.part === 'line' || hit.part === 'body')) {
+              const g = getDimensionDisplayPoints(hit.item, renderMetrics.width, renderMetrics.height);
+              dragState = {
+                mode: 'offset',
+                itemId: hit.item.id,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                startOffset: hit.item.offset || 0,
+                nx: g.nx,
+                ny: g.ny,
+                isPill: hit.part === 'pill',
+                moved: false,
+                undoPushed: false
+              };
+            } else if (hit.part === 'pill') {
+              dragState = {
+                mode: 'tap-pill',
+                itemId: hit.item.id,
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                moved: false
+              };
             }
           } else {
             state.selectedId = null;
@@ -2276,6 +2378,28 @@
             else item.p2 = pt;
             showLoupe(pt);
           }
+        } else if (dragState.mode === 'offset') {
+          const dx = e.clientX - dragState.startClientX;
+          const dy = e.clientY - dragState.startClientY;
+          if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+            dragState.moved = true;
+          }
+          if (dragState.moved) {
+            const item = photo.annotations.find((a) => a.id === dragState.itemId);
+            if (item) {
+              if (!dragState.undoPushed) {
+                pushUndo(photo);
+                dragState.undoPushed = true;
+              }
+              const projPx = dx * dragState.nx + dy * dragState.ny;
+              const refSpan = renderMetrics.width * viewTransform.scale;
+              item.offset = dragState.startOffset + projPx / refSpan;
+            }
+          }
+        } else if (dragState.mode === 'tap-pill') {
+          const dx = e.clientX - dragState.startClientX;
+          const dy = e.clientY - dragState.startClientY;
+          if (Math.hypot(dx, dy) > 8) dragState.moved = true;
         }
         redraw();
       });
@@ -2296,6 +2420,23 @@
         if (finished.mode === 'move-p1' || finished.mode === 'move-p2') {
           saveState();
           redraw();
+          return;
+        }
+        if (finished.mode === 'offset') {
+          const item = photo.annotations.find((a) => a.id === finished.itemId);
+          if (finished.moved) {
+            saveState();
+            redraw();
+          } else if (finished.isPill && item) {
+            openEditAnnotationModal(photo, item);
+          }
+          return;
+        }
+        if (finished.mode === 'tap-pill') {
+          const item = photo.annotations.find((a) => a.id === finished.itemId);
+          if (!finished.moved && item) {
+            openEditAnnotationModal(photo, item);
+          }
           return;
         }
 
@@ -2468,7 +2609,7 @@
           callout: 'Тяните от нужной точки к месту подписи',
           arrow: 'Проведите стрелку, чтобы указать на важный участок',
           reference: 'Обведите линейку, карту или монету, чтобы задать масштаб',
-          select: 'Нажмите на линию, чтобы двигать её концы или изменить цифру'
+          select: 'Тяните за концы, за овал — правка цифры или вынос линии вбок'
         };
         hint.textContent = hints[state.tool] || '';
       }
@@ -2557,28 +2698,44 @@
         redraw();
       });
 
-      document.getElementById('editSelectedBtn').addEventListener('click', () => {
-        const photo = getActivePhoto();
-        if (!photo || !state.selectedId) return;
-        const item = photo.annotations.find((a) => a.id === state.selectedId);
-        if (!item) return;
+      function openEditAnnotationModal(photo, item) {
+        if (!photo || !item || item.type === 'arrow') return;
+        const estMm = item.type === 'dimension' ? calcCalibratedMm(item.p1, item.p2, photo) : null;
+        const subText = estMm !== null
+          ? `Введите новое значение (по эталону ≈ ${formatMmForUnit(estMm, state.unit)}).`
+          : 'Введите новое значение.';
         openValueModal({
           title: item.type === 'dimension' ? 'Изменить размер' : 'Изменить текст',
-          sub: 'Введите новое значение.',
-          initial: item.text || '',
+          sub: subText,
+          initial: (item.text || '').replace(/\s*(мм|см|м)$/i, ''),
           inputMode: item.type === 'dimension' ? 'decimal' : 'text',
-          presets: [],
+          presets: item.type === 'dimension' ? [
+            { label: 'Ø', val: 'Ø', prefix: true },
+            { label: 'R', val: 'R', prefix: true },
+            { label: 'H=', val: 'H=', prefix: true },
+            { label: '≈', val: '≈', prefix: true }
+          ] : [],
           onSave: (val) => {
             const clean = val.trim();
             if (!clean) return false;
+            const finalText = (item.type === 'dimension' && !/(мм|см|м|°)$/i.test(clean))
+              ? `${clean} ${state.unit}`
+              : clean;
             pushUndo(photo);
-            item.text = clean;
+            item.text = finalText;
             saveState();
             updateSelectionBar();
             redraw();
             return true;
           }
         });
+      }
+
+      document.getElementById('editSelectedBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || !state.selectedId) return;
+        const item = photo.annotations.find((a) => a.id === state.selectedId);
+        if (item) openEditAnnotationModal(photo, item);
       });
 
       document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
