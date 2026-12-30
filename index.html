@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0f1115" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -56,10 +56,28 @@
       flex-direction: column;
       width: 100%;
       height: 100%;
-      max-width: 960px;
+      max-width: 440px;
       margin: 0 auto;
       background: var(--bg);
       position: relative;
+      overflow: hidden;
+    }
+
+    /* POCO F6 portrait preview frame on desktop / wide screens */
+    @media (min-width: 600px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at top, #1f2633 0%, #090b10 70%);
+      }
+      .app-shell {
+        width: 412px;
+        height: min(94vh, 890px);
+        border-radius: 34px;
+        border: 8px solid #262c38;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
     }
 
     .view {
@@ -706,35 +724,58 @@
     /* Modals */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
-      background: rgba(5, 7, 11, 0.72);
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(5, 7, 11, 0.74);
       display: none;
-      align-items: flex-end;
+      align-items: flex-start;
       justify-content: center;
       z-index: 50;
-      padding: 12px;
+      padding: calc(14px + var(--safe-top)) 12px 12px;
+      overflow-y: auto;
     }
 
     .modal-backdrop.open {
       display: flex;
     }
 
-    @media (min-width: 640px) {
+    @media (min-width: 600px) {
       .modal-backdrop {
         align-items: center;
+        padding: 20px;
       }
     }
 
     .modal-sheet {
       width: 100%;
-      max-width: 440px;
+      max-width: 396px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      max-height: 90vh;
+      padding: 14px 15px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-height: 85dvh;
       overflow-y: auto;
+    }
+
+    .inline-ok-btn {
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .inline-ok-btn:active {
+      transform: scale(0.96);
     }
 
     .modal-sheet h3 {
@@ -1086,14 +1127,14 @@
       <p id="valueModalSub" class="modal-sub">Укажите значение с рулетки или выберите префикс.</p>
 
       <div class="field-row">
-        <input id="valueInput" class="text-input" type="text" inputmode="decimal" placeholder="Например: 1250" autocomplete="off" />
+        <input id="valueInput" class="text-input" type="text" inputmode="decimal" enterkeyhint="done" placeholder="Например: 1250" autocomplete="off" />
+        <button id="valueSaveBtn" class="inline-ok-btn" type="button">Готово</button>
       </div>
 
-      <div id="valuePresets" class="chip-row"></div>
+      <div id="valuePresets" class="chip-row" style="margin-bottom:10px;"></div>
 
-      <div class="modal-actions">
-        <button id="valueCancelBtn" class="big-btn" type="button">Отмена</button>
-        <button id="valueSaveBtn" class="big-btn primary" type="button">Готово</button>
+      <div class="modal-actions" style="margin-top:4px;">
+        <button id="valueCancelBtn" class="big-btn" style="height:40px;font-size:13px;" type="button">Отмена</button>
       </div>
     </div>
   </div>
@@ -1104,7 +1145,8 @@
       <h3 id="projectModalTitle">Новый проект</h3>
       <p class="modal-sub">Удобно называть по комнате, объекту или узлу (например, «Кухня» или «Кронштейн»).</p>
       <div class="field-row">
-        <input id="projectNameInput" class="text-input" type="text" placeholder="Название папки" autocomplete="off" />
+        <input id="projectNameInput" class="text-input" type="text" enterkeyhint="done" placeholder="Название папки" autocomplete="off" />
+        <button id="projectInlineOkBtn" class="inline-ok-btn" type="button">ОК</button>
       </div>
       <div class="chip-row">
         <button class="chip proj-chip" data-name="Кухня" type="button">Кухня</button>
@@ -2663,6 +2705,25 @@
         }
         document.getElementById('undoBtn').disabled = true;
         renderHome();
+      }
+
+      document.getElementById('projectInlineOkBtn').addEventListener('click', () => {
+        document.getElementById('projectSaveBtn').click();
+      });
+
+      // Keep modals visible above Android on-screen keyboard (HyperOS / POCO F6)
+      if (window.visualViewport) {
+        const syncViewportForModals = () => {
+          const vv = window.visualViewport;
+          document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+            if (!bd.classList.contains('open')) return;
+            bd.style.top = vv.offsetTop + 'px';
+            bd.style.height = vv.height + 'px';
+            bd.style.bottom = 'auto';
+          });
+        };
+        window.visualViewport.addEventListener('resize', syncViewportForModals);
+        window.visualViewport.addEventListener('scroll', syncViewportForModals);
       }
 
       init();
