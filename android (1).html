@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ЗамерПро — Фото с размерами для Android</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181c24;
+      --surface-2: #222834;
+      --border: #2d3545;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-text: #111318;
+      --cyan: #38bdf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111318;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* Scrollable content */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px calc(24px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Hero quick actions */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      min-height: 112px;
+    }
+
+    .hero-btn:active {
+      transform: scale(0.98);
+    }
+
+    .hero-btn.camera {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.06));
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .hero-btn.project {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.16), rgba(56, 189, 248, 0.05));
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .hero-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-btn.camera .hero-icon {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .hero-btn.project .hero-icon {
+      background: var(--cyan);
+      color: #0b1220;
+    }
+
+    .hero-btn strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .hero-btn span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Quick secondary bar */
+    .quick-strip {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .count-chip {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Project cards */
+    .projects-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .project-card:active {
+      transform: scale(0.99);
+    }
+
+    .project-card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .project-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .project-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .project-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .project-meta h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .project-meta p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Photos grid inside project */
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .photo-card-img {
+      aspect-ratio: 4 / 3;
+      background: #0b0d11;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo-card-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 17, 21, 0.85);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+
+    .photo-card-body {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .photo-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .photo-card-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mini-del {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mini-del:hover {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+
+    /* Bottom action bar in Project view */
+    .bottom-bar {
+      display: flex;
+      gap: 10px;
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .big-btn {
+      flex: 1;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .big-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .big-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Editor View */
+    .editor-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #141820;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .unit-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .unit-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .color-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s;
+    }
+
+    .color-dot.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .calib-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0b1220;
+      background: var(--cyan);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .calib-pill.show {
+      display: inline-flex;
+    }
+
+    .calib-pill button {
+      border: none;
+      background: rgba(11, 18, 32, 0.18);
+      color: #0b1220;
+      border-radius: 999px;
+      width: 18px;
+      height: 18px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      background: #07090d;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #editorCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 17, 21, 0.84);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Floating selection bar when an annotation is selected */
+    .selection-bar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(24, 28, 36, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 6px 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+    }
+
+    .selection-bar.show {
+      display: flex;
+    }
+
+    .selection-bar span {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 6px;
+      color: var(--accent);
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Loupe (Magnifier) */
+    #loupeCanvas {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 3px solid var(--accent);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      background: #000;
+      pointer-events: none;
+      display: none;
+      z-index: 20;
+    }
+
+    #loupeCanvas.right {
+      left: auto;
+      right: 12px;
+    }
+
+    /* Editor Tool Dock */
+    .tool-dock {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px 10px calc(10px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--accent);
+    }
+
+    .tool-btn.calib.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--cyan);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-sheet h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .modal-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 14px;
+      font-size: 17px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      z-index: 80;
+      transition: transform 0.22s ease;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(24, 28, 36, 0.5);
+    }
+
+    .empty-state p {
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+
+    .install-steps {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .install-steps li {
+      margin-bottom: 6px;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hidden file inputs for Android Camera & Gallery -->
+    <input id="cameraInput" class="hidden-input" type="file" accept="image/*" capture="environment" />
+    <input id="galleryInput" class="hidden-input" type="file" accept="image/*" />
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="homeView" class="view active">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <div class="brand-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 6H3"/><path d="M21 18H3"/><path d="M6 6v12"/><path d="M18 6v12"/><path d="M10 10h4"/><path d="M10 14h4"/>
+              </svg>
+            </div>
+            <span>ЗамерПро</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="openInstallHelpBtn" class="icon-btn" type="button" title="Как поставить на Android">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>
+            </svg>
+            <span>На Android</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-area">
+        <div class="hero-grid">
+          <button id="quickCameraBtn" class="hero-btn camera" type="button">
+            <div class="hero-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Быстрая деталь</strong>
+              <span>Сфоткать и сразу нанести размеры</span>
+            </div>
+          </button>
+
+          <button id="newProjectBtn" class="hero-btn project" type="button">
+            <div class="hero-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+              </svg>
+            </div>
+            <div>
+              <strong>Новый проект</strong>
+              <span>Папка для квартиры или комнаты</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="quick-strip">
+          <button id="quickGalleryBtn" class="pill-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+            <span>Открыть фото из галереи</span>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h2>Мои проекты и замеры</h2>
+          <span id="projectsCount" class="count-chip">0</span>
+        </div>
+
+        <div id="projectsList" class="projects-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PROJECT FOLDER ==================== -->
+    <section id="projectView" class="view">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="backHomeBtn" class="icon-btn" type="button" aria-label="Назад">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+          <div id="projectTitleHeader" class="topbar-title">Проект</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="renameProjectBtn" class="icon-btn" type="button" title="Переименовать">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            </svg>
+          </button>
+          <button id="deleteProjectBtn" class="icon-btn danger" type="button" title="Удалить проект">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-area">
+        <div class="section-head">
+          <h2>Снимки объекта</h2>
+          <span id="photosCount" class="count-chip">0</span>
+        </div>
+        <div id="photosGrid" class="photos-grid"></div>
+      </div>
+
+      <div class="bottom-bar">
+        <button id="projectCameraBtn" class="big-btn primary" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+          </svg>
+          <span>Сделать фото</span>
+        </button>
+        <button id="projectGalleryBtn" class="big-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+          </svg>
+          <span>Из галереи</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: EDITOR ==================== -->
+    <section id="editorView" class="view">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="backFromEditorBtn" class="icon-btn" type="button" aria-label="Назад">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+          </button>
+          <div id="editorTitle" class="topbar-title">Замер</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="undoBtn" class="icon-btn" type="button" title="Отменить">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+            </svg>
+          </button>
+          <button id="exportShareBtn" class="icon-btn primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Сохранить</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="editor-subbar">
+        <div class="unit-group" role="group" aria-label="Единицы измерения">
+          <button class="unit-btn active" data-unit="мм" type="button">мм</button>
+          <button class="unit-btn" data-unit="см" type="button">см</button>
+          <button class="unit-btn" data-unit="м" type="button">м</button>
+        </div>
+
+        <div id="calibPill" class="calib-pill">
+          <span id="calibText">Эталон активен</span>
+          <button id="clearCalibBtn" type="button" title="Сбросить эталон">×</button>
+        </div>
+
+        <div class="color-group" role="group" aria-label="Цвет линий">
+          <button class="color-dot active" data-color="#facc15" style="background:#facc15" type="button" aria-label="Жёлтый"></button>
+          <button class="color-dot" data-color="#ef4444" style="background:#ef4444" type="button" aria-label="Красный"></button>
+          <button class="color-dot" data-color="#ffffff" style="background:#ffffff" type="button" aria-label="Белый"></button>
+          <button class="color-dot" data-color="#38bdf8" style="background:#38bdf8" type="button" aria-label="Голубой"></button>
+          <button class="color-dot" data-color="#4ade80" style="background:#4ade80" type="button" aria-label="Зелёный"></button>
+        </div>
+      </div>
+
+      <div id="canvasStage" class="canvas-stage">
+        <canvas id="editorCanvas"></canvas>
+        <canvas id="loupeCanvas" width="140" height="140"></canvas>
+
+        <div id="selectionBar" class="selection-bar">
+          <span id="selectedLabelPreview">1200 мм</span>
+          <button id="editSelectedBtn" class="icon-btn" type="button" style="height:30px;padding:0 9px;font-size:12px;">Изменить</button>
+          <button id="deleteSelectedBtn" class="icon-btn danger" type="button" style="height:30px;min-width:30px;padding:0 7px;" title="Удалить">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="stageHint" class="stage-hint">Проведите линию от края до края — в углу появится лупа</div>
+      </div>
+
+      <nav class="tool-dock" aria-label="Инструменты разметки">
+        <button class="tool-btn active" data-tool="dimension" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12h16"/><path d="m7 9-3 3 3 3"/><path d="m17 9 3 3-3 3"/><path d="M4 6v12"/><path d="M20 6v12"/>
+          </svg>
+          <span>Размер</span>
+        </button>
+        <button class="tool-btn" data-tool="callout" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Выноска</span>
+        </button>
+        <button class="tool-btn" data-tool="arrow" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/>
+          </svg>
+          <span>Стрелка</span>
+        </button>
+        <button class="tool-btn calib" data-tool="reference" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>
+          </svg>
+          <span>Эталон</span>
+        </button>
+        <button class="tool-btn" data-tool="select" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="m13 13 6 6"/>
+          </svg>
+          <span>Правка</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: VALUE / TEXT INPUT ==================== -->
+  <div id="valueModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <h3 id="valueModalTitle">Введите размер</h3>
+      <p id="valueModalSub" class="modal-sub">Укажите значение с рулетки или выберите префикс.</p>
+
+      <div class="field-row">
+        <input id="valueInput" class="text-input" type="text" inputmode="decimal" placeholder="Например: 1250" autocomplete="off" />
+      </div>
+
+      <div id="valuePresets" class="chip-row"></div>
+
+      <div class="modal-actions">
+        <button id="valueCancelBtn" class="big-btn" type="button">Отмена</button>
+        <button id="valueSaveBtn" class="big-btn primary" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PROJECT NAME ==================== -->
+  <div id="projectModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <h3 id="projectModalTitle">Новый проект</h3>
+      <p class="modal-sub">Удобно называть по комнате, объекту или узлу (например, «Кухня» или «Кронштейн»).</p>
+      <div class="field-row">
+        <input id="projectNameInput" class="text-input" type="text" placeholder="Название папки" autocomplete="off" />
+      </div>
+      <div class="chip-row">
+        <button class="chip proj-chip" data-name="Кухня" type="button">Кухня</button>
+        <button class="chip proj-chip" data-name="Ванная" type="button">Ванная</button>
+        <button class="chip proj-chip" data-name="Балкон" type="button">Балкон</button>
+        <button class="chip proj-chip" data-name="Прихожая" type="button">Прихожая</button>
+        <button class="chip proj-chip" data-name="Детали" type="button">Детали</button>
+      </div>
+      <div class="modal-actions">
+        <button id="projectCancelBtn" class="big-btn" type="button">Отмена</button>
+        <button id="projectSaveBtn" class="big-btn primary" type="button">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM DELETE ==================== -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <h3 id="confirmTitle">Удалить?</h3>
+      <p id="confirmSub" class="modal-sub">Это действие нельзя отменить.</p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="big-btn" type="button">Отмена</button>
+        <button id="confirmOkBtn" class="big-btn" style="background:var(--danger);border-color:var(--danger);color:#fff;" type="button">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ANDROID INSTALL GUIDE ==================== -->
+  <div id="installModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <h3>Как поставить иконкой на Android</h3>
+      <p class="modal-sub">Приложение полностью автономное и работает без интернета прямо из одного файла.</p>
+      <ol class="install-steps">
+        <li>Скачайте этот HTML-файл (<code>zamer_pro.html</code>) или выложите его на бесплатный <strong>GitHub Pages</strong> под именем <code>index.html</code>.</li>
+        <li>Откройте ссылку в браузере <strong>Chrome</strong> на своём Android.</li>
+        <li>Нажмите меню <strong>⋮</strong> в правом верхнем углу → <strong>«Добавить на главный экран»</strong> (или «Установить приложение»).</li>
+        <li>На рабочем столе появится иконка: при нажатии открывается на весь экран, запускает родную камеру и сохраняет фото в память телефона.</li>
+      </ol>
+      <div class="modal-actions">
+        <button id="installCloseBtn" class="big-btn primary" type="button">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===================== STATE =====================
+      const state = {
+        projects: [],
+        activeProjectId: null,
+        activePhotoId: null,
+        tool: 'dimension', // dimension | callout | arrow | reference | select
+        unit: 'мм',        // мм | см | м
+        color: '#facc15',
+        selectedId: null,
+        undoStack: [],
+        cameraTargetProjectId: null
+      };
+
+      const DB_NAME = 'ZamerProDB_v1';
+      const STORE_NAME = 'appState';
+      let dbInstance = null;
+
+      // Editor runtime variables
+      const canvas = document.getElementById('editorCanvas');
+      const ctx = canvas.getContext('2d');
+      const loupeCanvas = document.getElementById('loupeCanvas');
+      const loupeCtx = loupeCanvas.getContext('2d');
+      const stageEl = document.getElementById('canvasStage');
+
+      let currentImg = null;
+      let renderMetrics = { width: 1, height: 1, dpr: 1 };
+      let dragState = null; // { mode: 'draw' | 'move-p1' | 'move-p2', start, current, itemId }
+      let pendingModalCallback = null;
+      let projectModalMode = 'create'; // create | rename
+      let confirmAction = null;
+
+      // ===================== TOAST =====================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      // ===================== INDEXEDDB STORAGE =====================
+      function openDB() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function saveState() {
+        try {
+          if (!dbInstance) dbInstance = await openDB();
+          if (!dbInstance) return;
+          const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({ projects: state.projects, unit: state.unit }, 'root');
+        } catch {
+          // Fallback silently to in-memory state
+        }
+      }
+
+      async function loadState() {
+        try {
+          dbInstance = await openDB();
+          if (!dbInstance) return null;
+          return await new Promise((resolve) => {
+            const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get('root');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      // ===================== SAMPLE IMAGES GENERATOR =====================
+      // Generates two crisp realistic test photos procedurally so the app opens rich & testable
+      function makeKitchenSampleDataUrl() {
+        const c = document.createElement('canvas');
+        c.width = 1200;
+        c.height = 900;
+        const g = c.getContext('2d');
+
+        // Wall background gradient
+        const wallGrad = g.createLinearGradient(0, 0, 0, 900);
+        wallGrad.addColorStop(0, '#d8d5ce');
+        wallGrad.addColorStop(1, '#bcb7ad');
+        g.fillStyle = wallGrad;
+        g.fillRect(0, 0, 1200, 900);
+
+        // Ceiling strip
+        g.fillStyle = '#ecebe6';
+        g.fillRect(0, 0, 1200, 76);
+        g.strokeStyle = '#9e998f';
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(0, 76); g.lineTo(1200, 76); g.stroke();
+
+        // Floor
+        g.fillStyle = '#7c6550';
+        g.fillRect(0, 760, 1200, 140);
+        g.fillStyle = '#5c4a3a';
+        g.fillRect(0, 742, 1200, 18); // baseboard
+
+        // Window opening on left
+        g.fillStyle = '#eef2f6';
+        g.fillRect(140, 165, 420, 390);
+        g.fillStyle = '#93c5fd';
+        g.fillRect(166, 190, 174, 340);
+        g.fillRect(356, 190, 178, 340);
+        // Window reflection
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        g.beginPath();
+        g.moveTo(185, 190); g.lineTo(245, 190); g.lineTo(166, 390); g.lineTo(166, 310); g.closePath(); g.fill();
+        g.strokeStyle = '#cbd5e1';
+        g.lineWidth = 4;
+        g.strokeRect(140, 165, 420, 390);
+        // Sill
+        g.fillStyle = '#f8fafc';
+        g.fillRect(122, 552, 456, 22);
+        g.fillStyle = 'rgba(0,0,0,0.16)';
+        g.fillRect(122, 574, 456, 10);
+
+        // Radiator under window
+        g.fillStyle = '#e2e8f0';
+        for (let i = 0; i < 8; i++) {
+          g.fillRect(210 + i * 34, 608, 24, 118);
+          g.strokeStyle = '#94a3b8';
+          g.lineWidth = 1.5;
+          g.strokeRect(210 + i * 34, 608, 24, 118);
+        }
+
+        // Niche / Wall protrusion on right
+        g.fillStyle = '#c9c4ba';
+        g.fillRect(790, 76, 310, 666);
+        g.strokeStyle = '#8b857a';
+        g.lineWidth = 3;
+        g.strokeRect(790, 76, 310, 666);
+
+        // Outlet block
+        g.fillStyle = '#f8fafc';
+        g.fillRect(650, 520, 72, 36);
+        g.strokeStyle = '#94a3b8';
+        g.lineWidth = 2;
+        g.strokeRect(650, 520, 72, 36);
+        g.fillStyle = '#475569';
+        g.beginPath(); g.arc(668, 538, 6, 0, Math.PI * 2); g.arc(704, 538, 6, 0, Math.PI * 2); g.fill();
+
+        // Ventilation grille top right
+        g.fillStyle = '#f1f5f9';
+        g.fillRect(880, 145, 130, 88);
+        g.strokeStyle = '#94a3b8';
+        g.strokeRect(880, 145, 130, 88);
+        for (let y = 160; y <= 220; y += 12) {
+          g.beginPath(); g.moveTo(892, y); g.lineTo(998, y); g.stroke();
+        }
+
+        return c.toDataURL('image/jpeg', 0.9);
+      }
+
+      function makePartSampleDataUrl() {
+        const c = document.createElement('canvas');
+        c.width = 1200;
+        c.height = 900;
+        const g = c.getContext('2d');
+
+        // Workbench mat background
+        g.fillStyle = '#1e293b';
+        g.fillRect(0, 0, 1200, 900);
+        // Subtle cutting mat grid
+        g.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        g.lineWidth = 1;
+        for (let x = 0; x <= 1200; x += 50) {
+          g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 900); g.stroke();
+        }
+        for (let y = 0; y <= 900; y += 50) {
+          g.beginPath(); g.moveTo(0, y); g.lineTo(1200, y); g.stroke();
+        }
+
+        // Steel bracket / plate
+        const plateGrad = g.createLinearGradient(250, 190, 950, 590);
+        plateGrad.addColorStop(0, '#cbd5e1');
+        plateGrad.addColorStop(0.5, '#94a3b8');
+        plateGrad.addColorStop(1, '#64748b');
+
+        g.save();
+        g.shadowColor = 'rgba(0,0,0,0.45)';
+        g.shadowBlur = 24;
+        g.shadowOffsetY = 12;
+        g.fillStyle = plateGrad;
+        g.beginPath();
+        g.roundRect(260, 190, 680, 380, 28);
+        g.fill();
+        g.restore();
+
+        g.strokeStyle = '#e2e8f0';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.roundRect(260, 190, 680, 380, 28);
+        g.stroke();
+
+        // Center large bore hole
+        g.fillStyle = '#1e293b';
+        g.beginPath(); g.arc(600, 380, 76, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#475569'; g.lineWidth = 6; g.stroke();
+
+        // 4 mounting holes
+        const holes = [[340, 270], [860, 270], [340, 490], [860, 490]];
+        holes.forEach(([hx, hy]) => {
+          g.fillStyle = '#1e293b';
+          g.beginPath(); g.arc(hx, hy, 24, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = '#475569'; g.lineWidth = 4; g.stroke();
+        });
+
+        // 100 mm Metal Ruler at the bottom (400px = 100mm -> 4px/mm)
+        g.fillStyle = '#e2e8f0';
+        g.fillRect(360, 685, 480, 82);
+        g.strokeStyle = '#475569';
+        g.lineWidth = 2;
+        g.strokeRect(360, 685, 480, 82);
+        g.fillStyle = '#0f172a';
+        g.font = 'bold 18px sans-serif';
+        g.textAlign = 'center';
+        for (let mm = 0; mm <= 100; mm += 5) {
+          const x = 400 + mm * 4;
+          const h = mm % 10 === 0 ? 28 : 16;
+          g.beginPath(); g.moveTo(x, 685); g.lineTo(x, 685 + h); g.stroke();
+          if (mm % 20 === 0) {
+            g.fillText(String(mm), x, 738);
+          }
+        }
+        g.fillStyle = '#334155';
+        g.font = '600 14px sans-serif';
+        g.textAlign = 'right';
+        g.fillText('мм (эталон 100 мм)', 828, 756);
+
+        return c.toDataURL('image/jpeg', 0.92);
+      }
+
+      function createInitialSampleData() {
+        const now = Date.now();
+        return [
+          {
+            id: 'proj_quick',
+            name: 'Быстрые детали',
+            createdAt: now - 3600000,
+            photos: [
+              {
+                id: 'photo_part_1',
+                name: 'Пластина с отверстиями (демо)',
+                createdAt: now - 1800000,
+                dataUrl: makePartSampleDataUrl(),
+                calibration: {
+                  p1: { x: 400 / 1200, y: 685 / 900 },
+                  p2: { x: 800 / 1200, y: 685 / 900 },
+                  mmValue: 100
+                },
+                annotations: [
+                  {
+                    id: 'ann_p1',
+                    type: 'dimension',
+                    p1: { x: 260 / 1200, y: 155 / 900 },
+                    p2: { x: 940 / 1200, y: 155 / 900 },
+                    text: '170 мм',
+                    color: '#facc15'
+                  },
+                  {
+                    id: 'ann_p2',
+                    type: 'callout',
+                    p1: { x: 600 / 1200, y: 380 / 900 },
+                    p2: { x: 755 / 1200, y: 340 / 900 },
+                    text: 'Ø38 мм',
+                    color: '#38bdf8'
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            id: 'proj_kitchen',
+            name: 'Квартира — Кухня (демо)',
+            createdAt: now - 7200000,
+            photos: [
+              {
+                id: 'photo_room_1',
+                name: 'Стена с окном и нишей',
+                createdAt: now - 5400000,
+                dataUrl: makeKitchenSampleDataUrl(),
+                calibration: null,
+                annotations: [
+                  {
+                    id: 'ann_k1',
+                    type: 'dimension',
+                    p1: { x: 140 / 1200, y: 135 / 900 },
+                    p2: { x: 560 / 1200, y: 135 / 900 },
+                    text: '1420 мм',
+                    color: '#facc15'
+                  },
+                  {
+                    id: 'ann_k2',
+                    type: 'dimension',
+                    p1: { x: 790 / 1200, y: 710 / 900 },
+                    p2: { x: 1100 / 1200, y: 710 / 900 },
+                    text: '860 мм',
+                    color: '#4ade80'
+                  },
+                  {
+                    id: 'ann_k3',
+                    type: 'callout',
+                    p1: { x: 686 / 1200, y: 538 / 900 },
+                    p2: { x: 650 / 1200, y: 440 / 900 },
+                    text: 'Розетка 220В',
+                    color: '#ef4444'
+                  }
+                ]
+              }
+            ]
+          }
+        ];
+      }
+
+      // ===================== NAVIGATION & HELPERS =====================
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts);
+        return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' +
+          d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function getActiveProject() {
+        return state.projects.find((p) => p.id === state.activeProjectId) || null;
+      }
+
+      function getActivePhoto() {
+        const proj = getActiveProject();
+        if (!proj) return null;
+        return proj.photos.find((ph) => ph.id === state.activePhotoId) || null;
+      }
+
+      function switchView(viewId) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        if (viewId === 'homeView') renderHome();
+        if (viewId === 'projectView') renderProjectView();
+        if (viewId === 'editorView') openEditorCanvas();
+      }
+
+      // ===================== RENDER HOME =====================
+      function renderHome() {
+        const list = document.getElementById('projectsList');
+        const count = document.getElementById('projectsCount');
+        count.textContent = String(state.projects.length);
+
+        if (state.projects.length === 0) {
+          list.innerHTML = `<div class="empty-state"><strong>Пока нет проектов</strong><p>Нажмите «Быстрая деталь» или создайте новый проект для квартиры.</p></div>`;
+          return;
+        }
+
+        list.innerHTML = '';
+        state.projects.forEach((proj) => {
+          const card = document.createElement('div');
+          card.className = 'project-card';
+          const lastPhoto = proj.photos[0];
+          const totalDims = proj.photos.reduce((acc, ph) => acc + (ph.annotations ? ph.annotations.length : 0), 0);
+
+          const thumbHtml = lastPhoto
+            ? `<img src="${lastPhoto.dataUrl}" alt="" />`
+            : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`;
+
+          card.innerHTML = `
+            <div class="project-thumb">${thumbHtml}</div>
+            <div class="project-meta">
+              <h3></h3>
+              <p>Фото: ${proj.photos.length} • Размеров: ${totalDims}</p>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+          `;
+          card.querySelector('h3').textContent = proj.name;
+          card.addEventListener('click', () => {
+            state.activeProjectId = proj.id;
+            switchView('projectView');
+          });
+          list.appendChild(card);
+        });
+      }
+
+      // ===================== RENDER PROJECT =====================
+      function renderProjectView() {
+        const proj = getActiveProject();
+        if (!proj) {
+          switchView('homeView');
+          return;
+        }
+        document.getElementById('projectTitleHeader').textContent = proj.name;
+        document.getElementById('photosCount').textContent = String(proj.photos.length);
+        const grid = document.getElementById('photosGrid');
+
+        if (proj.photos.length === 0) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><strong>В папке пока пусто</strong><p>Нажмите «Сделать фото» внизу, чтобы снять стену, проём или деталь.</p></div>`;
+          return;
+        }
+
+        grid.innerHTML = '';
+        proj.photos.forEach((ph) => {
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+          const count = ph.annotations ? ph.annotations.length : 0;
+          card.innerHTML = `
+            <div class="photo-card-img">
+              <img src="${ph.dataUrl}" alt="" />
+              <span class="photo-badge">${count} ${count === 1 ? 'замер' : (count >= 2 && count <= 4 ? 'замера' : 'замеров')}</span>
+            </div>
+            <div class="photo-card-body">
+              <div style="min-width:0;flex:1;">
+                <div class="photo-card-title"></div>
+                <div class="photo-card-sub">${formatDate(ph.createdAt)}</div>
+              </div>
+              <button class="mini-del" type="button" title="Удалить фото">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+              </button>
+            </div>
+          `;
+          card.querySelector('.photo-card-title').textContent = ph.name;
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.mini-del')) return;
+            state.activePhotoId = ph.id;
+            state.selectedId = null;
+            state.undoStack = [];
+            switchView('editorView');
+          });
+          card.querySelector('.mini-del').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openConfirmModal('Удалить фото?', `Снимок «${ph.name}» и все его размеры будут удалены.`, () => {
+              proj.photos = proj.photos.filter((x) => x.id !== ph.id);
+              saveState();
+              renderProjectView();
+              showToast('Фото удалено');
+            });
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // ===================== IMAGE UPLOAD / CAMERA =====================
+      function ensureQuickProject() {
+        let quick = state.projects.find((p) => p.id === 'proj_quick');
+        if (!quick) {
+          quick = { id: 'proj_quick', name: 'Быстрые детали', createdAt: Date.now(), photos: [] };
+          state.projects.unshift(quick);
+        }
+        return quick;
+      }
+
+      function triggerImagePick(mode, targetProjectId) {
+        state.cameraTargetProjectId = targetProjectId;
+        const input = document.getElementById(mode === 'camera' ? 'cameraInput' : 'galleryInput');
+        input.value = '';
+        input.click();
+      }
+
+      function handleFileSelected(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            // Downscale huge 12MP camera photos to max 1920px to keep IndexedDB fast & crisp
+            const maxDim = 1920;
+            let w = img.naturalWidth;
+            let h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const tmp = document.createElement('canvas');
+            tmp.width = w;
+            tmp.height = h;
+            tmp.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = tmp.toDataURL('image/jpeg', 0.88);
+
+            let proj = state.projects.find((p) => p.id === state.cameraTargetProjectId);
+            if (!proj) proj = ensureQuickProject();
+
+            const newPhoto = {
+              id: uid('ph'),
+              name: `Снимок #${proj.photos.length + 1}`,
+              createdAt: Date.now(),
+              dataUrl,
+              calibration: null,
+              annotations: []
+            };
+            proj.photos.unshift(newPhoto);
+            state.activeProjectId = proj.id;
+            state.activePhotoId = newPhoto.id;
+            state.selectedId = null;
+            state.undoStack = [];
+            saveState();
+            switchView('editorView');
+            showToast('Фото готово — проводите линии размеров');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById('cameraInput').addEventListener('change', (e) => handleFileSelected(e.target.files[0]));
+      document.getElementById('galleryInput').addEventListener('change', (e) => handleFileSelected(e.target.files[0]));
+
+      // ===================== EDITOR CANVAS ENGINE =====================
+      function openEditorCanvas() {
+        const photo = getActivePhoto();
+        if (!photo) {
+          switchView('homeView');
+          return;
+        }
+        document.getElementById('editorTitle').textContent = photo.name;
+        updateCalibPill();
+        updateSelectionBar();
+        updateHintText();
+
+        currentImg = new Image();
+        currentImg.onload = () => {
+          resizeCanvas();
+          redraw();
+        };
+        currentImg.src = photo.dataUrl;
+      }
+
+      function resizeCanvas() {
+        if (!currentImg || !currentImg.naturalWidth) return;
+        const rect = stageEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const imgAspect = currentImg.naturalWidth / currentImg.naturalHeight;
+        const stageAspect = rect.width / rect.height;
+
+        let drawW, drawH;
+        if (imgAspect > stageAspect) {
+          drawW = rect.width;
+          drawH = rect.width / imgAspect;
+        } else {
+          drawH = rect.height;
+          drawW = rect.height * imgAspect;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.style.width = `${Math.floor(drawW)}px`;
+        canvas.style.height = `${Math.floor(drawH)}px`;
+        canvas.width = Math.floor(drawW * dpr);
+        canvas.height = Math.floor(drawH * dpr);
+        renderMetrics = { width: drawW, height: drawH, dpr };
+      }
+
+      window.addEventListener('resize', () => {
+        if (document.getElementById('editorView').classList.contains('active')) {
+          resizeCanvas();
+          redraw();
+        }
+      });
+
+      function normToPx(pt, w, h) {
+        return { x: pt.x * w, y: pt.y * h };
+      }
+
+      function pxToNorm(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        return { x, y };
+      }
+
+      function distPx(p1, p2, w, h) {
+        const dx = (p2.x - p1.x) * w;
+        const dy = (p2.y - p1.y) * h;
+        return Math.hypot(dx, dy);
+      }
+
+      function calcCalibratedMm(p1, p2, photo) {
+        if (!photo || !photo.calibration || !currentImg) return null;
+        const iw = currentImg.naturalWidth;
+        const ih = currentImg.naturalHeight;
+        const refPx = distPx(photo.calibration.p1, photo.calibration.p2, iw, ih);
+        if (refPx < 2) return null;
+        const targetPx = distPx(p1, p2, iw, ih);
+        return (targetPx / refPx) * photo.calibration.mmValue;
+      }
+
+      function formatMmForUnit(mmVal, unit) {
+        if (unit === 'м') return (mmVal / 1000).toFixed(2).replace(/\.00$/, '') + ' м';
+        if (unit === 'см') return (mmVal / 10).toFixed(1).replace(/\.0$/, '') + ' см';
+        return Math.round(mmVal) + ' мм';
+      }
+
+      // Draw a single annotation onto any 2D context (both live preview & full-res export)
+      function drawAnnotation(targetCtx, item, w, h, scaleFactor, isSelected) {
+        const a = normToPx(item.p1, w, h);
+        const b = normToPx(item.p2, w, h);
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1) return;
+
+        const ux = dx / len;
+        const uy = dy / len;
+        const nx = -uy;
+        const ny = ux;
+
+        const lw = Math.max(2.2, 2.8 * scaleFactor);
+        const headLen = Math.max(11, 13 * scaleFactor);
+        const tickLen = Math.max(9, 11 * scaleFactor);
+        const color = item.color || '#facc15';
+
+        targetCtx.save();
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+
+        const drawStroke = (fn) => {
+          // Dark outline for contrast on any background
+          targetCtx.strokeStyle = 'rgba(0,0,0,0.82)';
+          targetCtx.lineWidth = lw + 3 * scaleFactor;
+          fn();
+          targetCtx.strokeStyle = color;
+          targetCtx.lineWidth = lw;
+          fn();
+        };
+
+        if (item.type === 'dimension' || item.type === 'reference') {
+          const lineColor = item.type === 'reference' ? '#38bdf8' : color;
+          const strokeWithColor = (fn) => {
+            targetCtx.strokeStyle = 'rgba(0,0,0,0.85)';
+            targetCtx.lineWidth = lw + 3 * scaleFactor;
+            fn();
+            targetCtx.strokeStyle = lineColor;
+            targetCtx.lineWidth = lw;
+            fn();
+          };
+
+          strokeWithColor(() => {
+            targetCtx.beginPath();
+            if (item.type === 'reference') targetCtx.setLineDash([8 * scaleFactor, 6 * scaleFactor]);
+            targetCtx.moveTo(a.x, a.y);
+            targetCtx.lineTo(b.x, b.y);
+            targetCtx.stroke();
+            targetCtx.setLineDash([]);
+          });
+
+          // Extension ticks at both ends
+          strokeWithColor(() => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(a.x - nx * tickLen, a.y - ny * tickLen);
+            targetCtx.lineTo(a.x + nx * tickLen, a.y + ny * tickLen);
+            targetCtx.moveTo(b.x - nx * tickLen, b.y - ny * tickLen);
+            targetCtx.lineTo(b.x + nx * tickLen, b.y + ny * tickLen);
+            targetCtx.stroke();
+          });
+
+          // Arrowheads
+          const drawArrowHead = (tip, dirX, dirY) => {
+            const wing = headLen * 0.45;
+            strokeWithColor(() => {
+              targetCtx.beginPath();
+              targetCtx.moveTo(tip.x - dirX * headLen + (-dirY) * wing, tip.y - dirY * headLen + dirX * wing);
+              targetCtx.lineTo(tip.x, tip.y);
+              targetCtx.lineTo(tip.x - dirX * headLen - (-dirY) * wing, tip.y - dirY * headLen - dirX * wing);
+              targetCtx.stroke();
+            });
+          };
+          if (len > headLen * 2.2) {
+            drawArrowHead(a, -ux, -uy);
+            drawArrowHead(b, ux, uy);
+          }
+
+          // Pill label in the middle
+          const label = item.type === 'reference' ? `Эталон: ${item.mmValue} мм` : (item.text || '');
+          if (label) {
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2;
+            drawLabelPill(targetCtx, label, mx, my, lineColor, scaleFactor, isSelected);
+          }
+        } else if (item.type === 'arrow') {
+          drawStroke(() => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(a.x, a.y);
+            targetCtx.lineTo(b.x, b.y);
+            targetCtx.stroke();
+          });
+          const wing = headLen * 0.5;
+          drawStroke(() => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(b.x - ux * headLen + nx * wing, b.y - uy * headLen + ny * wing);
+            targetCtx.lineTo(b.x, b.y);
+            targetCtx.lineTo(b.x - ux * headLen - nx * wing, b.y - uy * headLen - ny * wing);
+            targetCtx.stroke();
+          });
+        } else if (item.type === 'callout') {
+          drawStroke(() => {
+            targetCtx.beginPath();
+            targetCtx.moveTo(a.x, a.y);
+            targetCtx.lineTo(b.x, b.y);
+            targetCtx.stroke();
+          });
+          // Dot at target point a
+          targetCtx.beginPath();
+          targetCtx.arc(a.x, a.y, 4.5 * scaleFactor, 0, Math.PI * 2);
+          targetCtx.fillStyle = color;
+          targetCtx.fill();
+          targetCtx.lineWidth = 2 * scaleFactor;
+          targetCtx.strokeStyle = '#000';
+          targetCtx.stroke();
+
+          if (item.text) {
+            drawLabelPill(targetCtx, item.text, b.x, b.y, color, scaleFactor, isSelected);
+          }
+        }
+
+        // Selection handles
+        if (isSelected) {
+          [a, b].forEach((pt) => {
+            targetCtx.beginPath();
+            targetCtx.arc(pt.x, pt.y, 8 * scaleFactor, 0, Math.PI * 2);
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.fill();
+            targetCtx.lineWidth = 3 * scaleFactor;
+            targetCtx.strokeStyle = '#f59e0b';
+            targetCtx.stroke();
+          });
+        }
+
+        targetCtx.restore();
+      }
+
+      function drawLabelPill(targetCtx, text, cx, cy, accentColor, scaleFactor, isSelected) {
+        const fontSize = Math.max(13, Math.round(15 * scaleFactor));
+        targetCtx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        const metrics = targetCtx.measureText(text);
+        const padX = 9 * scaleFactor;
+        const padY = 5 * scaleFactor;
+        const boxW = metrics.width + padX * 2;
+        const boxH = fontSize + padY * 2;
+        const rx = cx - boxW / 2;
+        const ry = cy - boxH / 2;
+
+        targetCtx.fillStyle = 'rgba(12, 15, 22, 0.88)';
+        targetCtx.beginPath();
+        targetCtx.roundRect(rx, ry, boxW, boxH, 7 * scaleFactor);
+        targetCtx.fill();
+
+        targetCtx.lineWidth = (isSelected ? 2.5 : 1.6) * scaleFactor;
+        targetCtx.strokeStyle = isSelected ? '#ffffff' : accentColor;
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = accentColor;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(text, cx, cy + 0.5 * scaleFactor);
+      }
+
+      function redraw() {
+        const photo = getActivePhoto();
+        if (!photo || !currentImg) return;
+        const { width, height, dpr } = renderMetrics;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(currentImg, 0, 0, width, height);
+
+        const scaleFactor = Math.max(0.85, Math.min(1.25, width / 420));
+
+        // Draw calibration line if exists
+        if (photo.calibration) {
+          drawAnnotation(
+            ctx,
+            { type: 'reference', p1: photo.calibration.p1, p2: photo.calibration.p2, mmValue: photo.calibration.mmValue },
+            width,
+            height,
+            scaleFactor,
+            false
+          );
+        }
+
+        // Draw all annotations
+        photo.annotations.forEach((ann) => {
+          drawAnnotation(ctx, ann, width, height, scaleFactor, ann.id === state.selectedId);
+        });
+
+        // Draw active drag preview
+        if (dragState && dragState.mode === 'draw') {
+          let previewText = '';
+          if (state.tool === 'dimension') {
+            const est = calcCalibratedMm(dragState.start, dragState.current, photo);
+            previewText = est !== null ? `≈ ${formatMmForUnit(est, state.unit)}` : '...';
+          } else if (state.tool === 'reference') {
+            previewText = 'Эталон';
+          } else if (state.tool === 'callout') {
+            previewText = 'Текст';
+          }
+          drawAnnotation(
+            ctx,
+            {
+              type: state.tool,
+              p1: dragState.start,
+              p2: dragState.current,
+              text: previewText,
+              mmValue: '?',
+              color: state.color
+            },
+            width,
+            height,
+            scaleFactor,
+            false
+          );
+        }
+
+        ctx.restore();
+      }
+
+      // ===================== LOUPE (MAGNIFIER) =====================
+      function showLoupe(normPt) {
+        if (!currentImg) return;
+        loupeCanvas.style.display = 'block';
+        // Move loupe to opposite side of finger so it never overlaps
+        if (normPt.x < 0.45 && normPt.y < 0.45) {
+          loupeCanvas.classList.add('right');
+        } else {
+          loupeCanvas.classList.remove('right');
+        }
+
+        const lw = loupeCanvas.width;
+        const lh = loupeCanvas.height;
+        const zoom = 2.6;
+        const srcW = (lw / zoom) * (currentImg.naturalWidth / renderMetrics.width);
+        const srcH = (lh / zoom) * (currentImg.naturalHeight / renderMetrics.height);
+        const sx = normPt.x * currentImg.naturalWidth - srcW / 2;
+        const sy = normPt.y * currentImg.naturalHeight - srcH / 2;
+
+        loupeCtx.clearRect(0, 0, lw, lh);
+        loupeCtx.fillStyle = '#0b0d11';
+        loupeCtx.fillRect(0, 0, lw, lh);
+        loupeCtx.drawImage(currentImg, sx, sy, srcW, srcH, 0, 0, lw, lh);
+
+        // Precision crosshair
+        loupeCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+        loupeCtx.lineWidth = 3;
+        loupeCtx.beginPath();
+        loupeCtx.moveTo(lw / 2 - 18, lh / 2); loupeCtx.lineTo(lw / 2 + 18, lh / 2);
+        loupeCtx.moveTo(lw / 2, lh / 2 - 18); loupeCtx.lineTo(lw / 2, lh / 2 + 18);
+        loupeCtx.stroke();
+
+        loupeCtx.strokeStyle = state.tool === 'reference' ? '#38bdf8' : '#facc15';
+        loupeCtx.lineWidth = 1.6;
+        loupeCtx.beginPath();
+        loupeCtx.moveTo(lw / 2 - 18, lh / 2); loupeCtx.lineTo(lw / 2 + 18, lh / 2);
+        loupeCtx.moveTo(lw / 2, lh / 2 - 18); loupeCtx.lineTo(lw / 2, lh / 2 + 18);
+        loupeCtx.stroke();
+      }
+
+      function hideLoupe() {
+        loupeCanvas.style.display = 'none';
+      }
+
+      // ===================== HIT TESTING FOR SELECT / MOVE =====================
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      }
+
+      function hitTestAnnotation(normPt, photo) {
+        const { width, height } = renderMetrics;
+        const px = normPt.x * width;
+        const py = normPt.y * height;
+
+        // First check handles of currently selected item
+        if (state.selectedId) {
+          const sel = photo.annotations.find((a) => a.id === state.selectedId);
+          if (sel) {
+            const p1 = normToPx(sel.p1, width, height);
+            const p2 = normToPx(sel.p2, width, height);
+            if (Math.hypot(px - p1.x, py - p1.y) < 26) return { item: sel, part: 'p1' };
+            if (Math.hypot(px - p2.x, py - p2.y) < 26) return { item: sel, part: 'p2' };
+          }
+        }
+
+        // Check any annotation segment
+        for (let i = photo.annotations.length - 1; i >= 0; i--) {
+          const ann = photo.annotations[i];
+          const p1 = normToPx(ann.p1, width, height);
+          const p2 = normToPx(ann.p2, width, height);
+          const d = pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y);
+          if (d < 22) return { item: ann, part: 'body' };
+        }
+        return null;
+      }
+
+      // ===================== POINTER EVENTS =====================
+      function pushUndo(photo) {
+        state.undoStack.push(JSON.stringify({ annotations: photo.annotations, calibration: photo.calibration }));
+        if (state.undoStack.length > 25) state.undoStack.shift();
+        document.getElementById('undoBtn').disabled = false;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const photo = getActivePhoto();
+        if (!photo) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const pt = pxToNorm(e.clientX, e.clientY);
+
+        if (state.tool === 'select') {
+          const hit = hitTestAnnotation(pt, photo);
+          if (hit) {
+            state.selectedId = hit.item.id;
+            updateSelectionBar();
+            if (hit.part === 'p1' || hit.part === 'p2') {
+              pushUndo(photo);
+              dragState = { mode: hit.part === 'p1' ? 'move-p1' : 'move-p2', itemId: hit.item.id };
+              showLoupe(pt);
+            }
+          } else {
+            state.selectedId = null;
+            updateSelectionBar();
+          }
+          redraw();
+          return;
+        }
+
+        // Drawing mode
+        state.selectedId = null;
+        updateSelectionBar();
+        dragState = { mode: 'draw', start: pt, current: pt };
+        showLoupe(pt);
+        redraw();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const photo = getActivePhoto();
+        if (!photo) return;
+        e.preventDefault();
+        const pt = pxToNorm(e.clientX, e.clientY);
+
+        if (dragState.mode === 'draw') {
+          dragState.current = pt;
+          showLoupe(pt);
+        } else if (dragState.mode === 'move-p1' || dragState.mode === 'move-p2') {
+          const item = photo.annotations.find((a) => a.id === dragState.itemId);
+          if (item) {
+            if (dragState.mode === 'move-p1') item.p1 = pt;
+            else item.p2 = pt;
+            showLoupe(pt);
+          }
+        }
+        redraw();
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (!dragState) return;
+        const photo = getActivePhoto();
+        hideLoupe();
+        const finished = dragState;
+        dragState = null;
+        if (!photo) return;
+
+        if (finished.mode === 'move-p1' || finished.mode === 'move-p2') {
+          saveState();
+          redraw();
+          return;
+        }
+
+        const lengthPx = distPx(finished.start, finished.current, renderMetrics.width, renderMetrics.height);
+        if (lengthPx < 14) {
+          redraw();
+          return;
+        }
+
+        if (state.tool === 'arrow') {
+          pushUndo(photo);
+          photo.annotations.push({
+            id: uid('ann'),
+            type: 'arrow',
+            p1: finished.start,
+            p2: finished.current,
+            text: '',
+            color: state.color
+          });
+          saveState();
+          redraw();
+          return;
+        }
+
+        if (state.tool === 'reference') {
+          openValueModal({
+            title: 'Задайте длину эталона (в мм)',
+            sub: 'Укажите реальный размер предмета, который вы отметили линией (линейка, карта или монета).',
+            initial: '100',
+            inputMode: 'decimal',
+            presets: [
+              { label: 'Линейка 100 мм', val: '100', replace: true },
+              { label: 'Карта 85.6 мм', val: '85.6', replace: true },
+              { label: 'Монета 10₽ (22 мм)', val: '22', replace: true },
+              { label: 'Лист А4 (210 мм)', val: '210', replace: true }
+            ],
+            onSave: (val) => {
+              const num = parseFloat(val.replace(',', '.'));
+              if (!num || num <= 0) {
+                showToast('Введите число больше нуля');
+                return false;
+              }
+              pushUndo(photo);
+              photo.calibration = { p1: finished.start, p2: finished.current, mmValue: num };
+              saveState();
+              updateCalibPill();
+              setTool('dimension');
+              redraw();
+              showToast(`Эталон ${num} мм задан — теперь размеры считаются сами`);
+              return true;
+            }
+          });
+          return;
+        }
+
+        if (state.tool === 'dimension') {
+          const estMm = calcCalibratedMm(finished.start, finished.current, photo);
+          let prefill = '';
+          let subText = `Единицы по умолчанию: ${state.unit}. Можно ввести просто число.`;
+          if (estMm !== null) {
+            prefill = formatMmForUnit(estMm, state.unit).replace(/\s*(мм|см|м)$/, '');
+            subText = `По эталону получилось ≈ ${formatMmForUnit(estMm, state.unit)}. Можно оставить или поправить по рулетке.`;
+          }
+          openValueModal({
+            title: 'Размер по рулетке',
+            sub: subText,
+            initial: prefill,
+            inputMode: 'decimal',
+            presets: [
+              { label: 'Ø (диаметр)', val: 'Ø', prefix: true },
+              { label: 'R (радиус)', val: 'R', prefix: true },
+              { label: 'H= (высота)', val: 'H=', prefix: true },
+              { label: '≈ (примерно)', val: '≈', prefix: true }
+            ],
+            onSave: (val) => {
+              const clean = val.trim();
+              if (!clean) return false;
+              const hasUnit = /(мм|см|м|°)$/i.test(clean);
+              const finalText = hasUnit ? clean : `${clean} ${state.unit}`;
+              pushUndo(photo);
+              const ann = {
+                id: uid('ann'),
+                type: 'dimension',
+                p1: finished.start,
+                p2: finished.current,
+                text: finalText,
+                color: state.color
+              };
+              photo.annotations.push(ann);
+              saveState();
+              redraw();
+              return true;
+            }
+          });
+          return;
+        }
+
+        if (state.tool === 'callout') {
+          openValueModal({
+            title: 'Текстовая выноска',
+            sub: 'Подпишите узел, точку подключения или комментарий к детали.',
+            initial: '',
+            inputMode: 'text',
+            presets: [
+              { label: 'Розетка 220В', val: 'Розетка 220В', replace: true },
+              { label: 'Выключатель', val: 'Выключатель', replace: true },
+              { label: 'Отверстие Ø8', val: 'Отверстие Ø8', replace: true },
+              { label: 'Резьба М6', val: 'Резьба М6', replace: true },
+              { label: 'Толщина', val: 'Толщина ', replace: true }
+            ],
+            onSave: (val) => {
+              const clean = val.trim();
+              if (!clean) return false;
+              pushUndo(photo);
+              photo.annotations.push({
+                id: uid('ann'),
+                type: 'callout',
+                p1: finished.start,
+                p2: finished.current,
+                text: clean,
+                color: state.color
+              });
+              saveState();
+              redraw();
+              return true;
+            }
+          });
+        }
+      });
+
+      canvas.addEventListener('pointercancel', () => {
+        dragState = null;
+        hideLoupe();
+        redraw();
+      });
+
+      // ===================== EDITOR CONTROLS =====================
+      function setTool(toolName) {
+        state.tool = toolName;
+        document.querySelectorAll('.tool-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tool === toolName);
+        });
+        if (toolName !== 'select') {
+          state.selectedId = null;
+          updateSelectionBar();
+        }
+        updateHintText();
+        redraw();
+      }
+
+      function updateHintText() {
+        const hint = document.getElementById('stageHint');
+        const hints = {
+          dimension: 'Проведите линию от края до края — в углу появится лупа',
+          callout: 'Тяните от нужной точки к месту подписи',
+          arrow: 'Проведите стрелку, чтобы указать на важный участок',
+          reference: 'Обведите линейку, карту или монету, чтобы задать масштаб',
+          select: 'Нажмите на линию, чтобы двигать её концы или изменить цифру'
+        };
+        hint.textContent = hints[state.tool] || '';
+      }
+
+      function updateCalibPill() {
+        const photo = getActivePhoto();
+        const pill = document.getElementById('calibPill');
+        if (photo && photo.calibration) {
+          document.getElementById('calibText').textContent = `Эталон ${photo.calibration.mmValue} мм`;
+          pill.classList.add('show');
+        } else {
+          pill.classList.remove('show');
+        }
+      }
+
+      function updateSelectionBar() {
+        const photo = getActivePhoto();
+        const bar = document.getElementById('selectionBar');
+        if (!photo || !state.selectedId) {
+          bar.classList.remove('show');
+          return;
+        }
+        const item = photo.annotations.find((a) => a.id === state.selectedId);
+        if (!item) {
+          bar.classList.remove('show');
+          return;
+        }
+        document.getElementById('selectedLabelPreview').textContent = item.text || 'Стрелка';
+        document.getElementById('editSelectedBtn').style.display = item.type === 'arrow' ? 'none' : 'inline-flex';
+        bar.classList.add('show');
+      }
+
+      document.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      });
+
+      document.querySelectorAll('.unit-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.unit = btn.dataset.unit;
+          document.querySelectorAll('.unit-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          saveState();
+          showToast(`Единицы по умолчанию: ${state.unit}`);
+        });
+      });
+
+      document.querySelectorAll('.color-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          state.color = dot.dataset.color;
+          document.querySelectorAll('.color-dot').forEach((d) => d.classList.toggle('active', d === dot));
+          // Also recolor selected item if in select mode
+          const photo = getActivePhoto();
+          if (photo && state.selectedId) {
+            const item = photo.annotations.find((a) => a.id === state.selectedId);
+            if (item) {
+              pushUndo(photo);
+              item.color = state.color;
+              saveState();
+              redraw();
+            }
+          }
+        });
+      });
+
+      document.getElementById('clearCalibBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || !photo.calibration) return;
+        pushUndo(photo);
+        photo.calibration = null;
+        saveState();
+        updateCalibPill();
+        redraw();
+        showToast('Эталон сброшен');
+      });
+
+      document.getElementById('undoBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || state.undoStack.length === 0) return;
+        const prev = JSON.parse(state.undoStack.pop());
+        photo.annotations = prev.annotations;
+        photo.calibration = prev.calibration;
+        state.selectedId = null;
+        document.getElementById('undoBtn').disabled = state.undoStack.length === 0;
+        saveState();
+        updateCalibPill();
+        updateSelectionBar();
+        redraw();
+      });
+
+      document.getElementById('editSelectedBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || !state.selectedId) return;
+        const item = photo.annotations.find((a) => a.id === state.selectedId);
+        if (!item) return;
+        openValueModal({
+          title: item.type === 'dimension' ? 'Изменить размер' : 'Изменить текст',
+          sub: 'Введите новое значение.',
+          initial: item.text || '',
+          inputMode: item.type === 'dimension' ? 'decimal' : 'text',
+          presets: [],
+          onSave: (val) => {
+            const clean = val.trim();
+            if (!clean) return false;
+            pushUndo(photo);
+            item.text = clean;
+            saveState();
+            updateSelectionBar();
+            redraw();
+            return true;
+          }
+        });
+      });
+
+      document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+        const photo = getActivePhoto();
+        if (!photo || !state.selectedId) return;
+        pushUndo(photo);
+        photo.annotations = photo.annotations.filter((a) => a.id !== state.selectedId);
+        state.selectedId = null;
+        saveState();
+        updateSelectionBar();
+        redraw();
+        showToast('Элемент удалён');
+      });
+
+      // ===================== EXPORT & SHARE (FULL RES JPG) =====================
+      document.getElementById('exportShareBtn').addEventListener('click', async () => {
+        const photo = getActivePhoto();
+        if (!photo || !currentImg) return;
+
+        const expCanvas = document.createElement('canvas');
+        expCanvas.width = currentImg.naturalWidth;
+        expCanvas.height = currentImg.naturalHeight;
+        const eCtx = expCanvas.getContext('2d');
+        eCtx.drawImage(currentImg, 0, 0);
+
+        const scaleFactor = Math.max(1.2, expCanvas.width / 520);
+        photo.annotations.forEach((ann) => {
+          drawAnnotation(eCtx, ann, expCanvas.width, expCanvas.height, scaleFactor, false);
+        });
+
+        const safeFileName = (photo.name || 'zamer').replace(/[^\wа-яА-ЯёЁ-]+/g, '_') + '.jpg';
+
+        expCanvas.toBlob(async (blob) => {
+          if (!blob) return;
+          // Try native Android Share Sheet first
+          try {
+            const file = new File([blob], safeFileName, { type: 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: photo.name,
+                text: `Замер: ${photo.name}`
+              });
+              showToast('Готово!');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+
+          // Fallback: direct download to Android Downloads / Gallery
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = safeFileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`Сохранено: ${safeFileName}`);
+        }, 'image/jpeg', 0.93);
+      });
+
+      // ===================== MODALS LOGIC =====================
+      function openValueModal({ title, sub, initial, inputMode, presets, onSave }) {
+        document.getElementById('valueModalTitle').textContent = title;
+        document.getElementById('valueModalSub').textContent = sub;
+        const input = document.getElementById('valueInput');
+        input.value = initial || '';
+        input.setAttribute('inputmode', inputMode || 'text');
+
+        const presetsWrap = document.getElementById('valuePresets');
+        presetsWrap.innerHTML = '';
+        (presets || []).forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.textContent = p.label;
+          btn.addEventListener('click', () => {
+            if (p.replace) {
+              input.value = p.val;
+            } else if (p.prefix) {
+              if (!input.value.startsWith(p.val)) input.value = p.val + input.value;
+            }
+            input.focus();
+          });
+          presetsWrap.appendChild(btn);
+        });
+
+        pendingModalCallback = onSave;
+        document.getElementById('valueModal').classList.add('open');
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 60);
+      }
+
+      function closeValueModal() {
+        document.getElementById('valueModal').classList.remove('open');
+        pendingModalCallback = null;
+        redraw();
+      }
+
+      document.getElementById('valueCancelBtn').addEventListener('click', closeValueModal);
+      document.getElementById('valueSaveBtn').addEventListener('click', () => {
+        if (!pendingModalCallback) return;
+        const ok = pendingModalCallback(document.getElementById('valueInput').value);
+        if (ok !== false) closeValueModal();
+      });
+      document.getElementById('valueInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('valueSaveBtn').click();
+        }
+      });
+
+      // Project Modal
+      function openProjectModal(mode) {
+        projectModalMode = mode;
+        const input = document.getElementById('projectNameInput');
+        if (mode === 'rename') {
+          const proj = getActiveProject();
+          document.getElementById('projectModalTitle').textContent = 'Переименовать проект';
+          input.value = proj ? proj.name : '';
+        } else {
+          document.getElementById('projectModalTitle').textContent = 'Новый проект';
+          input.value = '';
+        }
+        document.getElementById('projectModal').classList.add('open');
+        setTimeout(() => input.focus(), 60);
+      }
+
+      document.querySelectorAll('.proj-chip').forEach((ch) => {
+        ch.addEventListener('click', () => {
+          document.getElementById('projectNameInput').value = ch.dataset.name;
+          document.getElementById('projectNameInput').focus();
+        });
+      });
+
+      document.getElementById('projectCancelBtn').addEventListener('click', () => {
+        document.getElementById('projectModal').classList.remove('open');
+      });
+
+      document.getElementById('projectSaveBtn').addEventListener('click', () => {
+        const name = document.getElementById('projectNameInput').value.trim();
+        if (!name) {
+          showToast('Введите название проекта');
+          return;
+        }
+        if (projectModalMode === 'rename') {
+          const proj = getActiveProject();
+          if (proj) {
+            proj.name = name;
+            document.getElementById('projectTitleHeader').textContent = name;
+            saveState();
+            showToast('Проект переименован');
+          }
+        } else {
+          const newProj = { id: uid('proj'), name, createdAt: Date.now(), photos: [] };
+          state.projects.unshift(newProj);
+          state.activeProjectId = newProj.id;
+          saveState();
+          document.getElementById('projectModal').classList.remove('open');
+          switchView('projectView');
+          showToast(`Создан проект «${name}»`);
+          return;
+        }
+        document.getElementById('projectModal').classList.remove('open');
+      });
+
+      document.getElementById('projectNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('projectSaveBtn').click();
+        }
+      });
+
+      // Confirm Modal
+      function openConfirmModal(title, sub, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmSub').textContent = sub;
+        confirmAction = onOk;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('open');
+        confirmAction = null;
+      });
+
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.remove('open');
+        if (confirmAction) confirmAction();
+        confirmAction = null;
+      });
+
+      // Install Help Modal
+      document.getElementById('openInstallHelpBtn').addEventListener('click', () => {
+        document.getElementById('installModal').classList.add('open');
+      });
+      document.getElementById('installCloseBtn').addEventListener('click', () => {
+        document.getElementById('installModal').classList.remove('open');
+      });
+
+      // ===================== NAVIGATION BUTTONS =====================
+      document.getElementById('quickCameraBtn').addEventListener('click', () => {
+        const quick = ensureQuickProject();
+        triggerImagePick('camera', quick.id);
+      });
+      document.getElementById('quickGalleryBtn').addEventListener('click', () => {
+        const quick = ensureQuickProject();
+        triggerImagePick('gallery', quick.id);
+      });
+      document.getElementById('newProjectBtn').addEventListener('click', () => openProjectModal('create'));
+
+      document.getElementById('backHomeBtn').addEventListener('click', () => switchView('homeView'));
+      document.getElementById('projectCameraBtn').addEventListener('click', () => {
+        triggerImagePick('camera', state.activeProjectId);
+      });
+      document.getElementById('projectGalleryBtn').addEventListener('click', () => {
+        triggerImagePick('gallery', state.activeProjectId);
+      });
+      document.getElementById('renameProjectBtn').addEventListener('click', () => openProjectModal('rename'));
+      document.getElementById('deleteProjectBtn').addEventListener('click', () => {
+        const proj = getActiveProject();
+        if (!proj) return;
+        openConfirmModal('Удалить проект?', `Папка «${proj.name}» и все фото в ней (${proj.photos.length}) будут удалены.`, () => {
+          state.projects = state.projects.filter((p) => p.id !== proj.id);
+          state.activeProjectId = null;
+          saveState();
+          switchView('homeView');
+          showToast('Проект удалён');
+        });
+      });
+
+      document.getElementById('backFromEditorBtn').addEventListener('click', () => {
+        saveState();
+        switchView('projectView');
+      });
+
+      // ===================== INIT =====================
+      async function init() {
+        const saved = await loadState();
+        if (saved && Array.isArray(saved.projects) && saved.projects.length > 0) {
+          state.projects = saved.projects;
+          if (saved.unit) {
+            state.unit = saved.unit;
+            document.querySelectorAll('.unit-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.unit === state.unit);
+            });
+          }
+        } else {
+          state.projects = createInitialSampleData();
+          saveState();
+        }
+        document.getElementById('undoBtn').disabled = true;
+        renderHome();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
