@@ -934,6 +934,44 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    .move-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+      max-height: 46dvh;
+      overflow-y: auto;
+    }
+
+    .move-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .move-item:active {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    .move-item span.sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
     .empty-state {
       text-align: center;
       padding: 34px 16px;
@@ -973,7 +1011,7 @@
             </span>
           </div>
         </div>
-        <span class="version-tag">v2.0</span>
+        <span class="version-tag">v2.1</span>
       </header>
 
       <div class="scroll-area">
@@ -1232,6 +1270,22 @@
       <div class="modal-actions">
         <button id="confirmCancelBtn" class="big-btn" type="button">Отмена</button>
         <button id="confirmOkBtn" class="big-btn" style="background:var(--danger);border-color:var(--danger);color:#fff;" type="button">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MOVE PHOTO TO PROJECT ==================== -->
+  <div id="movePhotoModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <h3>Переместить фото</h3>
+      <p id="movePhotoSub" class="modal-sub">Выберите проект, куда перенести снимок.</p>
+      <div id="moveProjectsList" class="move-list"></div>
+      <div class="field-row" style="margin-top:4px;">
+        <input id="moveNewProjInput" class="text-input" style="height:40px;font-size:14px;" type="text" enterkeyhint="done" placeholder="Или новый проект…" autocomplete="off" />
+        <button id="moveNewProjBtn" class="inline-ok-btn" style="height:40px;padding:0 12px;font-size:12.5px;" type="button">Создать и перенести</button>
+      </div>
+      <div class="modal-actions">
+        <button id="moveCancelBtn" class="big-btn" style="height:38px;font-size:12.5px;" type="button">Отмена</button>
       </div>
     </div>
   </div>
@@ -1702,9 +1756,17 @@
                 <div class="photo-card-title"></div>
                 <div class="photo-card-sub">${formatDate(ph.createdAt)}</div>
               </div>
-              <button class="mini-del" type="button" title="Удалить фото">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
-              </button>
+              <div style="display:flex;align-items:center;gap:2px;flex-shrink:0;">
+                <button class="mini-del mini-move" type="button" title="Переместить в другой проект">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+                    <path d="M12 10v6"/><path d="m15 13-3-3-3 3"/>
+                  </svg>
+                </button>
+                <button class="mini-del mini-trash" type="button" title="Удалить фото">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+              </div>
             </div>
           `;
           card.querySelector('.photo-card-title').textContent = ph.name;
@@ -1715,7 +1777,11 @@
             state.undoStack = [];
             switchView('editorView');
           });
-          card.querySelector('.mini-del').addEventListener('click', (e) => {
+          card.querySelector('.mini-move').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openMovePhotoModal(proj.id, ph.id);
+          });
+          card.querySelector('.mini-trash').addEventListener('click', (e) => {
             e.stopPropagation();
             openConfirmModal('Удалить фото?', `Снимок «${ph.name}» и все его размеры будут удалены.`, () => {
               proj.photos = proj.photos.filter((x) => x.id !== ph.id);
@@ -3145,6 +3211,81 @@
         document.getElementById('confirmModal').classList.remove('open');
         if (confirmAction) confirmAction();
         confirmAction = null;
+      });
+
+      // Move Photo Between Projects Modal
+      let movePhotoContext = null; // { fromProjId, photoId }
+
+      function movePhotoToProject(fromProjId, photoId, toProjId) {
+        const fromProj = state.projects.find((p) => p.id === fromProjId);
+        const toProj = state.projects.find((p) => p.id === toProjId);
+        if (!fromProj || !toProj || fromProj.id === toProj.id) return;
+        const idx = fromProj.photos.findIndex((x) => x.id === photoId);
+        if (idx === -1) return;
+        const [photoObj] = fromProj.photos.splice(idx, 1);
+        toProj.photos.unshift(photoObj);
+        saveState();
+        document.getElementById('movePhotoModal').classList.remove('open');
+        movePhotoContext = null;
+        renderProjectView();
+        showToast(`Перенесено в «${toProj.name}»`);
+      }
+
+      function openMovePhotoModal(fromProjId, photoId) {
+        const fromProj = state.projects.find((p) => p.id === fromProjId);
+        const ph = fromProj ? fromProj.photos.find((x) => x.id === photoId) : null;
+        if (!fromProj || !ph) return;
+        movePhotoContext = { fromProjId, photoId };
+        document.getElementById('movePhotoSub').textContent = `Куда перенести «${ph.name}»?`;
+        document.getElementById('moveNewProjInput').value = '';
+
+        const list = document.getElementById('moveProjectsList');
+        list.innerHTML = '';
+        const targets = state.projects.filter((p) => p.id !== fromProjId);
+        if (targets.length === 0) {
+          list.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:8px 2px;">Других проектов пока нет — создайте новый ниже.</div>`;
+        } else {
+          targets.forEach((tp) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'move-item';
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = tp.name;
+            const countSpan = document.createElement('span');
+            countSpan.className = 'sub';
+            countSpan.textContent = `[ ${String(tp.photos.length).padStart(2, '0')} ]`;
+            btn.appendChild(nameSpan);
+            btn.appendChild(countSpan);
+            btn.addEventListener('click', () => movePhotoToProject(fromProjId, photoId, tp.id));
+            list.appendChild(btn);
+          });
+        }
+        document.getElementById('movePhotoModal').classList.add('open');
+      }
+
+      document.getElementById('moveCancelBtn').addEventListener('click', () => {
+        document.getElementById('movePhotoModal').classList.remove('open');
+        movePhotoContext = null;
+      });
+
+      document.getElementById('moveNewProjBtn').addEventListener('click', () => {
+        if (!movePhotoContext) return;
+        const name = document.getElementById('moveNewProjInput').value.trim();
+        if (!name) {
+          showToast('Введите название нового проекта');
+          document.getElementById('moveNewProjInput').focus();
+          return;
+        }
+        const newProj = { id: uid('proj'), name, createdAt: Date.now(), photos: [] };
+        state.projects.unshift(newProj);
+        movePhotoToProject(movePhotoContext.fromProjId, movePhotoContext.photoId, newProj.id);
+      });
+
+      document.getElementById('moveNewProjInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('moveNewProjBtn').click();
+        }
       });
 
       // ===================== NAVIGATION BUTTONS =====================
