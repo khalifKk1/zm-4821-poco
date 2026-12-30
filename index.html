@@ -63,7 +63,7 @@
       overflow: hidden;
     }
 
-    /* POCO F6 portrait preview frame on desktop / wide screens */
+    /* POCO F6 (6.67", 1220x2712, 20:9) portrait preview frame on desktop */
     @media (min-width: 600px) {
       body {
         display: flex;
@@ -72,11 +72,13 @@
         background: radial-gradient(circle at top, #1f2633 0%, #090b10 70%);
       }
       .app-shell {
-        width: 412px;
-        height: min(94vh, 890px);
-        border-radius: 34px;
-        border: 8px solid #262c38;
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        height: min(94vh, 880px);
+        aspect-ratio: 9 / 20;
+        width: auto;
+        max-width: 96vw;
+        border-radius: 36px;
+        border: 7px solid #262c38;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
       }
     }
 
@@ -611,6 +613,30 @@
       cursor: crosshair;
     }
 
+    .zoom-reset-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.7);
+      background: rgba(15, 17, 21, 0.9);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 18;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .zoom-reset-btn.show {
+      display: inline-flex;
+    }
+
     .stage-hint {
       position: absolute;
       bottom: 10px;
@@ -881,18 +907,6 @@
       font-size: 13px;
     }
 
-    .install-steps {
-      margin: 0 0 14px;
-      padding-left: 18px;
-      font-size: 13px;
-      color: var(--text);
-      line-height: 1.55;
-    }
-
-    .install-steps li {
-      margin-bottom: 6px;
-    }
-
     .hidden-input {
       display: none;
     }
@@ -916,14 +930,6 @@
             </div>
             <span>ЗамерПро</span>
           </div>
-        </div>
-        <div class="topbar-actions">
-          <button id="openInstallHelpBtn" class="icon-btn" type="button" title="Как поставить на Android">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>
-            </svg>
-            <span>На Android</span>
-          </button>
         </div>
       </header>
 
@@ -1071,6 +1077,7 @@
       <div id="canvasStage" class="canvas-stage">
         <canvas id="editorCanvas"></canvas>
         <canvas id="loupeCanvas" width="140" height="140"></canvas>
+        <button id="zoomResetBtn" class="zoom-reset-btn" type="button" title="Сбросить масштаб">1.0× ↺</button>
 
         <div id="selectionBar" class="selection-bar">
           <span id="selectedLabelPreview">1200 мм</span>
@@ -1174,23 +1181,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: ANDROID INSTALL GUIDE ==================== -->
-  <div id="installModal" class="modal-backdrop">
-    <div class="modal-sheet">
-      <h3>Как поставить иконкой на Android</h3>
-      <p class="modal-sub">Приложение полностью автономное и работает без интернета прямо из одного файла.</p>
-      <ol class="install-steps">
-        <li>Скачайте этот HTML-файл (<code>zamer_pro.html</code>) или выложите его на бесплатный <strong>GitHub Pages</strong> под именем <code>index.html</code>.</li>
-        <li>Откройте ссылку в браузере <strong>Chrome</strong> на своём Android.</li>
-        <li>Нажмите меню <strong>⋮</strong> в правом верхнем углу → <strong>«Добавить на главный экран»</strong> (или «Установить приложение»).</li>
-        <li>На рабочем столе появится иконка: при нажатии открывается на весь экран, запускает родную камеру и сохраняет фото в память телефона.</li>
-      </ol>
-      <div class="modal-actions">
-        <button id="installCloseBtn" class="big-btn primary" type="button">Понятно</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1223,6 +1213,9 @@
 
       let currentImg = null;
       let renderMetrics = { width: 1, height: 1, dpr: 1 };
+      let viewTransform = { scale: 1, tx: 0, ty: 0 };
+      const activePointers = new Map();
+      let pinchState = null;
       let dragState = null; // { mode: 'draw' | 'move-p1' | 'move-p2', start, current, itemId }
       let pendingModalCallback = null;
       let projectModalMode = 'create'; // create | rename
@@ -1728,6 +1721,7 @@
           return;
         }
         document.getElementById('editorTitle').textContent = photo.name;
+        resetZoom(false);
         updateCalibPill();
         updateSelectionBar();
         updateHintText();
@@ -1772,14 +1766,75 @@
         }
       });
 
+      function clampTransform() {
+        const { width, height } = renderMetrics;
+        const s = Math.max(1, Math.min(8, viewTransform.scale));
+        viewTransform.scale = s;
+        if (s <= 1.001) {
+          viewTransform.scale = 1;
+          viewTransform.tx = 0;
+          viewTransform.ty = 0;
+          return;
+        }
+        const minTx = width - width * s;
+        const minTy = height - height * s;
+        viewTransform.tx = Math.max(minTx, Math.min(0, viewTransform.tx));
+        viewTransform.ty = Math.max(minTy, Math.min(0, viewTransform.ty));
+      }
+
+      function updateZoomBadge() {
+        const btn = document.getElementById('zoomResetBtn');
+        if (!btn) return;
+        if (viewTransform.scale > 1.02) {
+          btn.textContent = `${viewTransform.scale.toFixed(1)}× ↺`;
+          btn.classList.add('show');
+        } else {
+          btn.classList.remove('show');
+        }
+      }
+
+      function resetZoom(doRedraw = true) {
+        viewTransform.scale = 1;
+        viewTransform.tx = 0;
+        viewTransform.ty = 0;
+        pinchState = null;
+        updateZoomBadge();
+        if (doRedraw) redraw();
+      }
+
+      function zoomAt(factor, cx, cy) {
+        const prevScale = viewTransform.scale;
+        const nextScale = Math.max(1, Math.min(8, prevScale * factor));
+        if (nextScale === prevScale) return;
+        const imgX = (cx - viewTransform.tx) / prevScale;
+        const imgY = (cy - viewTransform.ty) / prevScale;
+        viewTransform.scale = nextScale;
+        viewTransform.tx = cx - imgX * nextScale;
+        viewTransform.ty = cy - imgY * nextScale;
+        clampTransform();
+        updateZoomBadge();
+        redraw();
+      }
+
       function normToPx(pt, w, h) {
         return { x: pt.x * w, y: pt.y * h };
       }
 
+      function normToViewPx(pt, w, h) {
+        return {
+          x: pt.x * w * viewTransform.scale + viewTransform.tx,
+          y: pt.y * h * viewTransform.scale + viewTransform.ty
+        };
+      }
+
       function pxToNorm(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+        const vx = clientX - rect.left;
+        const vy = clientY - rect.top;
+        const ix = (vx - viewTransform.tx) / viewTransform.scale;
+        const iy = (vy - viewTransform.ty) / viewTransform.scale;
+        const x = Math.max(0, Math.min(1, ix / rect.width));
+        const y = Math.max(0, Math.min(1, iy / rect.height));
         return { x, y };
       }
 
@@ -1806,9 +1861,10 @@
       }
 
       // Draw a single annotation onto any 2D context (both live preview & full-res export)
-      function drawAnnotation(targetCtx, item, w, h, scaleFactor, isSelected) {
-        const a = normToPx(item.p1, w, h);
-        const b = normToPx(item.p2, w, h);
+      function drawAnnotation(targetCtx, item, w, h, scaleFactor, isSelected, mapper) {
+        const mapFn = mapper || normToPx;
+        const a = mapFn(item.p1, w, h);
+        const b = mapFn(item.p2, w, h);
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const len = Math.hypot(dx, dy);
@@ -1976,7 +2032,11 @@
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
+        ctx.save();
+        ctx.translate(viewTransform.tx, viewTransform.ty);
+        ctx.scale(viewTransform.scale, viewTransform.scale);
         ctx.drawImage(currentImg, 0, 0, width, height);
+        ctx.restore();
 
         const scaleFactor = Math.max(0.85, Math.min(1.25, width / 420));
 
@@ -1988,13 +2048,14 @@
             width,
             height,
             scaleFactor,
-            false
+            false,
+            normToViewPx
           );
         }
 
         // Draw all annotations
         photo.annotations.forEach((ann) => {
-          drawAnnotation(ctx, ann, width, height, scaleFactor, ann.id === state.selectedId);
+          drawAnnotation(ctx, ann, width, height, scaleFactor, ann.id === state.selectedId, normToViewPx);
         });
 
         // Draw active drag preview
@@ -2021,7 +2082,8 @@
             width,
             height,
             scaleFactor,
-            false
+            false,
+            normToViewPx
           );
         }
 
@@ -2041,7 +2103,7 @@
 
         const lw = loupeCanvas.width;
         const lh = loupeCanvas.height;
-        const zoom = 2.6;
+        const zoom = 2.6 * viewTransform.scale;
         const srcW = (lw / zoom) * (currentImg.naturalWidth / renderMetrics.width);
         const srcH = (lh / zoom) * (currentImg.naturalHeight / renderMetrics.height);
         const sx = normPt.x * currentImg.naturalWidth - srcW / 2;
@@ -2083,15 +2145,16 @@
 
       function hitTestAnnotation(normPt, photo) {
         const { width, height } = renderMetrics;
-        const px = normPt.x * width;
-        const py = normPt.y * height;
+        const vp = normToViewPx(normPt, width, height);
+        const px = vp.x;
+        const py = vp.y;
 
         // First check handles of currently selected item
         if (state.selectedId) {
           const sel = photo.annotations.find((a) => a.id === state.selectedId);
           if (sel) {
-            const p1 = normToPx(sel.p1, width, height);
-            const p2 = normToPx(sel.p2, width, height);
+            const p1 = normToViewPx(sel.p1, width, height);
+            const p2 = normToViewPx(sel.p2, width, height);
             if (Math.hypot(px - p1.x, py - p1.y) < 26) return { item: sel, part: 'p1' };
             if (Math.hypot(px - p2.x, py - p2.y) < 26) return { item: sel, part: 'p2' };
           }
@@ -2100,8 +2163,8 @@
         // Check any annotation segment
         for (let i = photo.annotations.length - 1; i >= 0; i--) {
           const ann = photo.annotations[i];
-          const p1 = normToPx(ann.p1, width, height);
-          const p2 = normToPx(ann.p2, width, height);
+          const p1 = normToViewPx(ann.p1, width, height);
+          const p2 = normToViewPx(ann.p2, width, height);
           const d = pointToSegmentDist(px, py, p1.x, p1.y, p2.x, p2.y);
           if (d < 22) return { item: ann, part: 'body' };
         }
@@ -2120,6 +2183,29 @@
         if (!photo) return;
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        // 2 fingers -> enter pinch-to-zoom / pan mode and cancel any in-progress stroke
+        if (activePointers.size >= 2) {
+          dragState = null;
+          hideLoupe();
+          const pts = Array.from(activePointers.values());
+          const rect = canvas.getBoundingClientRect();
+          const mx = (pts[0].x + pts[1].x) / 2 - rect.left;
+          const my = (pts[0].y + pts[1].y) / 2 - rect.top;
+          const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          pinchState = {
+            startDist: dist,
+            startScale: viewTransform.scale,
+            startTx: viewTransform.tx,
+            startTy: viewTransform.ty,
+            startMidX: mx,
+            startMidY: my
+          };
+          redraw();
+          return;
+        }
+
         const pt = pxToNorm(e.clientX, e.clientY);
 
         if (state.tool === 'select') {
@@ -2149,9 +2235,34 @@
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!dragState) return;
         const photo = getActivePhoto();
         if (!photo) return;
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        // Handle 2-finger pinch zoom & pan
+        if (activePointers.size >= 2 && pinchState) {
+          e.preventDefault();
+          const pts = Array.from(activePointers.values());
+          const rect = canvas.getBoundingClientRect();
+          const mx = (pts[0].x + pts[1].x) / 2 - rect.left;
+          const my = (pts[0].y + pts[1].y) / 2 - rect.top;
+          const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const ratio = dist / pinchState.startDist;
+          const nextScale = Math.max(1, Math.min(8, pinchState.startScale * ratio));
+          const imgX = (pinchState.startMidX - pinchState.startTx) / pinchState.startScale;
+          const imgY = (pinchState.startMidY - pinchState.startTy) / pinchState.startScale;
+          viewTransform.scale = nextScale;
+          viewTransform.tx = mx - imgX * nextScale;
+          viewTransform.ty = my - imgY * nextScale;
+          clampTransform();
+          updateZoomBadge();
+          redraw();
+          return;
+        }
+
+        if (!dragState) return;
         e.preventDefault();
         const pt = pxToNorm(e.clientX, e.clientY);
 
@@ -2170,6 +2281,11 @@
       });
 
       canvas.addEventListener('pointerup', (e) => {
+        activePointers.delete(e.pointerId);
+        if (pinchState) {
+          if (activePointers.size < 2) pinchState = null;
+          return;
+        }
         if (!dragState) return;
         const photo = getActivePhoto();
         hideLoupe();
@@ -2310,11 +2426,26 @@
         }
       });
 
-      canvas.addEventListener('pointercancel', () => {
+      canvas.addEventListener('pointercancel', (e) => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchState = null;
         dragState = null;
         hideLoupe();
         redraw();
       });
+
+      // Desktop mouse-wheel zoom helper
+      canvas.addEventListener('wheel', (e) => {
+        if (!currentImg) return;
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        zoomAt(factor, cx, cy);
+      }, { passive: false });
+
+      document.getElementById('zoomResetBtn').addEventListener('click', () => resetZoom(true));
 
       // ===================== EDITOR CONTROLS =====================
       function setTool(toolName) {
@@ -2333,7 +2464,7 @@
       function updateHintText() {
         const hint = document.getElementById('stageHint');
         const hints = {
-          dimension: 'Проведите линию от края до края — в углу появится лупа',
+          dimension: '1 палец — размер • 2 пальца — зум и сдвиг',
           callout: 'Тяните от нужной точки к месту подписи',
           arrow: 'Проведите стрелку, чтобы указать на важный участок',
           reference: 'Обведите линейку, карту или монету, чтобы задать масштаб',
@@ -2642,14 +2773,6 @@
         document.getElementById('confirmModal').classList.remove('open');
         if (confirmAction) confirmAction();
         confirmAction = null;
-      });
-
-      // Install Help Modal
-      document.getElementById('openInstallHelpBtn').addEventListener('click', () => {
-        document.getElementById('installModal').classList.add('open');
-      });
-      document.getElementById('installCloseBtn').addEventListener('click', () => {
-        document.getElementById('installModal').classList.remove('open');
       });
 
       // ===================== NAVIGATION BUTTONS =====================
